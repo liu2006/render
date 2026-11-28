@@ -46,8 +46,8 @@
 	    .pQueueCreateInfos = &queueInfo,
 	    .enabledLayerCount = 0,
 	    .ppEnabledLayerNames = NULL,
-	    .enabledExtensionCount = deviceExtensionCount,
-	    .ppEnabledExtensionNames = requiredDeviceExtensions,
+	    .enabledExtensionCount = physicalDevice->extensionCount,
+	    .ppEnabledExtensionNames = physicalDevice->extensions,
 	    .pEnabledFeatures = NULL
 	};
     

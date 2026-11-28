@@ -54,6 +54,9 @@ typedef struct {
 } Vulkan;
 
 typedef struct {
+    const char **extensions;
+    size_t extensionCount;
+    
     uint32_t graphicsIndex;
     VkSampleCountFlagBits msaaSamples;
 } PhysicalDevice;

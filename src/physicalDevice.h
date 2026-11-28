@@ -2,8 +2,6 @@
 #define M_PHYSICAL_DEVICE_H_
 
 #if defined(PHYSICAL_DEVICE_IMPLEMENTATION)
-    const char *const requiredDeviceExtensions[] = { "VK_KHR_swapchain" };
-    const size_t deviceExtensionCount = sizeof(requiredDeviceExtensions) / sizeof(*requiredDeviceExtensions);
     typedef struct {
 	VkResult taskRes;
 	Vulkan *vulkan;
@@ -22,13 +20,30 @@
 	uint32_t extensionPropertyCount;
 	VkExtensionProperties *extensionProperties = NULL;
 
+	const char *const requiredExtensions[] = { "VK_KHR_swapchain" };
+	physicalDevice->extensionCount = sizeof(requiredExtensions) / sizeof(*requiredExtensions);
+
+	physicalDevice->extensions = malloc(sizeof(*physicalDevice->extensions) * physicalDevice->extensionCount);
+	if (!physicalDevice->extensions) {
+	    vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
+	    logMessage(LOG_ERROR, "Failed to malloc memory\n");
+	    goto clean;
+	}
+	for (size_t i = 0; i < physicalDevice->extensionCount; ++i) {
+	    physicalDevice->extensions[i] = strdup(requiredExtensions[i]);
+	    if (!physicalDevice->extensions[i]) {
+		vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
+		logMessage(LOG_ERROR, "Failed to malloc memory\n");
+		goto clean;
+	    }
+	}
 	vulkan->result = vkEnumeratePhysicalDevices(vulkan->instance, &physicalDeviceCount, NULL);
-    
 	if (vulkan->result != VK_SUCCESS || physicalDeviceCount == 0) {
 	    if (vulkan->result == VK_SUCCESS) vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
 	    logMessage(LOG_ERROR, "Physical Device not found\n");
 	    goto clean;
 	}
+	
 	physicalDevices = malloc(sizeof(*physicalDevices) * physicalDeviceCount);
 	if (!physicalDevices) {
 	    vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
@@ -108,18 +123,18 @@
 	    logMessage(LOG_ERROR, "Failed to enumerate device extension properties [%d]\n", vulkan->result);
 	    goto clean;
 	}
-	for (size_t i = 0; i < deviceExtensionCount; ++i) {
+	for (size_t i = 0; i < physicalDevice->extensionCount; ++i) {
 	    bool found = false;
 	    for (uint32_t j = 0; j < extensionPropertyCount; ++j) {
-		if (strcmp(extensionProperties[j].extensionName, requiredDeviceExtensions[i]) == 0) {
-		    logMessage(LOG_INFO, "Enabled Device extension: [%s]\n", requiredDeviceExtensions[i]);
+		if (strcmp(extensionProperties[j].extensionName, requiredExtensions[i]) == 0) {
+		    logMessage(LOG_INFO, "Enabled Device extension: [%s]\n", requiredExtensions[i]);
 		    found = true;
 		    break;
 		}
 	    }
 	    if (!found) {
 		vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
-		logMessage(LOG_ERROR, "Required physical device extension not supported: [%s]\n", requiredDeviceExtensions[i]);
+		logMessage(LOG_ERROR, "Required physical device extension not supported: [%s]\n", requiredExtensions[i]);
 		goto clean;
 	    }
 	}
@@ -173,7 +188,6 @@
 	    logMessage(LOG_ERROR, "Graphics queue not supported\n");
 	    goto clean;
 	}
-	
  clean:
 	free(queueFamilyProperties);    
 	queueTask->taskRes = localRes; 

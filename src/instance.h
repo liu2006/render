@@ -2,27 +2,30 @@
 #define M_INSTANCE_H_
 
 #if defined(INSTANCE_IMPLEMENTATION)
-    const char *const requiredLayers[] = { "VK_LAYER_KHRONOS_validation" };
-    const size_t layerCount = sizeof(requiredLayers) / sizeof(*requiredLayers);
     typedef struct {
 	VkResult taskRes;
+	const char *const *layers;
+	size_t layerCount;
     } LayerTask;
 
     void *enableLayers(void *arg);
-
     int createInstance(Renderer *renderer)
     {
-	Vulkan *vulkan = renderer->vulkan;
+	const char *const requiredLayers[] = { "VK_LAYER_KHRONOS_validation" };
 
+	Vulkan *vulkan = renderer->vulkan;
 	uint32_t extensionCount;
 	const char **extensions;
 
 	uint32_t extensionPropertyCount;
 	VkExtensionProperties *extensionProperties = NULL;
-    
+
 	LayerTask layerTask = {
+	    .layers = requiredLayers,
+	    .layerCount = sizeof(requiredLayers) / sizeof(*requiredLayers),
 	    .taskRes = VK_SUCCESS
 	};
+	
 	pthread_t layerThread;
 	bool threadCreated = false;
 	bool joined = false;
@@ -92,8 +95,8 @@
 	    .pNext = NULL,
 	    .flags = 0,  
 	    .pApplicationInfo = &appInfo,
-	    .enabledLayerCount = layerCount, 
-	    .ppEnabledLayerNames = requiredLayers,
+	    .enabledLayerCount = layerTask.layerCount, 
+	    .ppEnabledLayerNames = layerTask.layers,
 	    .enabledExtensionCount = extensionCount,
 	    .ppEnabledExtensionNames = extensions
 	};
@@ -115,6 +118,9 @@
 	LayerTask *layerTask = (LayerTask *)arg;
 	VkResult localRes = layerTask->taskRes;
 
+	const char * const *layers = layerTask->layers;
+	uint32_t layerCount = layerTask->layerCount;
+	
 	uint32_t layerPropertyCount;
 	VkLayerProperties *layerProperties = NULL;
 	
@@ -138,7 +144,7 @@
 	for (size_t i = 0; i < layerCount; ++i) {
 	    bool found = false;
 	    for (uint32_t j = 0; j < layerPropertyCount; ++j) {
-		if (strcmp(layerProperties[j].layerName, requiredLayers[i]) == 0) {
+		if (strcmp(layerProperties[j].layerName, layers[i]) == 0) {
 		    found = true;
 		    logMessage(LOG_INFO, "Enabled layer: [%s]\n", layerProperties[j].layerName);
 		    break;
@@ -146,7 +152,7 @@
 	    }
 	    if (!found) {
 		localRes = VK_ERROR_LAYER_NOT_PRESENT;
-		logMessage(LOG_ERROR, "Required layer is not supported: [%s]\n", requiredLayers[i]);
+		logMessage(LOG_ERROR, "Required layer is not supported: [%s]\n", layers[i]);
 		goto clean;
 	    }
 	}
