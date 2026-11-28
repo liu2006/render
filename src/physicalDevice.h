@@ -14,12 +14,6 @@
 	Vulkan *vulkan = renderer->vulkan;
 	PhysicalDevice *physicalDevice = renderer->physicalDevice;
 
-	uint32_t physicalDeviceCount;
-	VkPhysicalDevice *physicalDevices = NULL;    
-
-	uint32_t extensionPropertyCount;
-	VkExtensionProperties *extensionProperties = NULL;
-
 	const char *const requiredExtensions[] = { "VK_KHR_swapchain" };
 	physicalDevice->extensionCount = sizeof(requiredExtensions) / sizeof(*requiredExtensions);
 
@@ -37,6 +31,9 @@
 		goto clean;
 	    }
 	}
+	
+	uint32_t physicalDeviceCount;
+	VkPhysicalDevice *physicalDevices = NULL;    
 	vulkan->result = vkEnumeratePhysicalDevices(vulkan->instance, &physicalDeviceCount, NULL);
 	if (vulkan->result != VK_SUCCESS || physicalDeviceCount == 0) {
 	    if (vulkan->result == VK_SUCCESS) vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
@@ -57,13 +54,15 @@
 	    logMessage(LOG_ERROR, "Physical Device not found\n");
 	    goto clean;
 	}
+	
 	VkPhysicalDeviceProperties physicalDeviceProperties;
+	bool found = false;
 	for (uint32_t i = 0; i < physicalDeviceCount; ++i) {
 	    vkGetPhysicalDeviceProperties(physicalDevices[i], &physicalDeviceProperties);
 	    logMessage(LOG_INFO, "Available GPU: [%s]\n", physicalDeviceProperties.deviceName);
-	    if (physicalDeviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) {
+	    if (!found && physicalDeviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) {
 		vulkan->physicalDevice = physicalDevices[i];
-		break;
+		found = true;
 	    }
 	}
 	if (vulkan->physicalDevice == VK_NULL_HANDLE ) {	
@@ -107,6 +106,8 @@
 	}
 	logMessage(LOG_INFO, "Selected MSAA [x%u] samples\n", physicalDevice->msaaSamples);
 
+	uint32_t extensionPropertyCount;
+	VkExtensionProperties *extensionProperties = NULL;
 	vulkan->result = vkEnumerateDeviceExtensionProperties(vulkan->physicalDevice, NULL, &extensionPropertyCount, NULL);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(LOG_ERROR, "Failed to enumerate device extension properties [%d]\n", vulkan->result);

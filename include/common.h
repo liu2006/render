@@ -80,11 +80,11 @@ typedef struct {
 } Vertex;
 
 typedef struct {
+    VkBuffer *buffer;
+    VkDeviceMemory *memory;
     VkDeviceSize size;
     VkDeviceSize requirementSize;
     VkBufferUsageFlags usage;
-    VkBuffer *buffer;
-    VkDeviceMemory *memory;
     VkMemoryPropertyFlags propertyFlags;
 } BufferInfo;
 

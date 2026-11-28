@@ -14,12 +14,6 @@
 	const char *const requiredLayers[] = { "VK_LAYER_KHRONOS_validation" };
 
 	Vulkan *vulkan = renderer->vulkan;
-	uint32_t extensionCount;
-	const char **extensions;
-
-	uint32_t extensionPropertyCount;
-	VkExtensionProperties *extensionProperties = NULL;
-
 	LayerTask layerTask = {
 	    .layers = requiredLayers,
 	    .layerCount = sizeof(requiredLayers) / sizeof(*requiredLayers),
@@ -36,7 +30,18 @@
 	    goto clean; 
 	}
 	threadCreated = true;
+
+	const char **extensions;
+	uint32_t extensionCount;
 	extensions = glfwGetRequiredInstanceExtensions(&extensionCount);
+	if (!extensions) {
+	    vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
+	    logMessage(LOG_ERROR, "Failed to get instance extensions\n");
+	    goto clean;
+	}
+	
+	uint32_t extensionPropertyCount;
+	VkExtensionProperties *extensionProperties = NULL;
 	vulkan->result = vkEnumerateInstanceExtensionProperties(NULL, &extensionPropertyCount, NULL);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(LOG_ERROR, "Failed to enumerate instance extension properties [%d]\n", vulkan->result);
