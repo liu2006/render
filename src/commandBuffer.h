@@ -2,9 +2,9 @@
 #define M_COMMAND_BUFFER_H_
 
 #if defined(COMMAND_BUFFER_IMPLEMENTATION)
-    int recordCommandBuffer(Renderer *renderer)
+    int recordCommandBuffer(Context *context)
     {
-	Vulkan *vulkan = renderer->vulkan;
+	Vulkan *vulkan = context->vulkan;
 	const VkCommandBufferAllocateInfo allocateInfo = {
 	    .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
 	    .pNext = NULL,

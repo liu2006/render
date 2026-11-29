@@ -80,42 +80,42 @@ typedef struct Vertex {
 } Vertex;
 
 typedef struct Pipeline {
-    const char *const fname;
+    const char *const filePath;
 } Pipeline;
 
-typedef struct Renderer {
+typedef struct Context {
     Glfw *glfw;
     Vulkan *vulkan;
     PhysicalDevice *physicalDevice;
     SwapChain *swapChain;
     Pipeline *pipeline;
-} Renderer;
+} Context;
 
 void logMessageImpl(LogLevel level, const char *file, int line, const char *format, ...);
-bool run(Renderer *renderer);
-void cleanup(Renderer *renderer);
+bool run(Context *renderer);
+void cleanup(Context *renderer);
 
-bool createWindow(Renderer *renderer);
+bool createWindow(Context *renderer);
 void errorCallback(int errorCode, const char *description);
 void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods);
 
-int createInstance(Renderer *renderer);
+int createInstance(Context *renderer);
 
-int pickPhysicalDevice(Renderer *renderer); 
+int pickPhysicalDevice(Context *renderer); 
 
-int createLogicalDevice(Renderer *renderer);
+int createLogicalDevice(Context *renderer);
 
-int createSwapChain(Renderer *renderer);
+int createSwapChain(Context *renderer);
 
-int createCommandPool(Renderer *renderer);
+int createCommandPool(Context *renderer);
 
-int createVertexBuffer(Renderer *renderer);
+int createVertexBuffer(Context *renderer);
 
-int createIndexBuffer(Renderer *renderer);
+int createIndexBuffer(Context *renderer);
 
-int createPipeline(Renderer *renderer);
+int createPipeline(Context *renderer);
 
-int recordCommandBuffer(Renderer *renderer);
+int recordCommandBuffer(Context *renderer);
 
 #ifdef NDEBUG
 #define ENABLE_VALIDATION 0

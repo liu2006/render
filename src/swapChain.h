@@ -9,12 +9,12 @@
     } SurfaceTask;
 
     void *pickSurfaceProperties(void *arg);
-    int createSwapChain(Renderer *renderer) 
+    int createSwapChain(Context *context) 
     {
-	Glfw *glfw = renderer->glfw;
-	Vulkan *vulkan = renderer->vulkan;
-	PhysicalDevice *physicalDevice = renderer->physicalDevice;
-	SwapChain *swapChain = renderer->swapChain;
+	Glfw *glfw = context->glfw;
+	Vulkan *vulkan = context->vulkan;
+	PhysicalDevice *physicalDevice = context->physicalDevice;
+	SwapChain *swapChain = context->swapChain;
 
 	vulkan->result = glfwCreateWindowSurface(vulkan->instance, glfw->window, NULL, &vulkan->surface);
 	if (vulkan->result != VK_SUCCESS) {

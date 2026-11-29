@@ -2,10 +2,10 @@
 #define M_CLEANUP_H_
 
 #if defined(CLEANUP_IMPLEMENTATION)
-    void cleanup(Renderer *renderer) {
-	Glfw *glfw = renderer->glfw;
-	Vulkan *vulkan = renderer->vulkan;
-	SwapChain *swapChain = renderer->swapChain;
+    void cleanup(Context *context) {
+	Glfw *glfw = context->glfw;
+	Vulkan *vulkan = context->vulkan;
+	SwapChain *swapChain = context->swapChain;
 
 	if (vkDeviceWaitIdle(vulkan->device) != VK_SUCCESS) {
 	    logMessage(LOG_ERROR, "Failed to wait for device idle");

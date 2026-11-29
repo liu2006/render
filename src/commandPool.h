@@ -2,10 +2,10 @@
 #define M_COMMAND_POOL_H_
 
 #if defined(COMMAND_POOL_IMPLEMENTATION)
-    int createCommandPool(Renderer *renderer) 
+    int createCommandPool(Context *context) 
     {
-	Vulkan *vulkan = renderer->vulkan;
-	PhysicalDevice *physicalDevice = renderer->physicalDevice;
+	Vulkan *vulkan = context->vulkan;
+	PhysicalDevice *physicalDevice = context->physicalDevice;
 	
 	const VkCommandPoolCreateInfo commandPoolInfo = {
 	    .sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,

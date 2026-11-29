@@ -2,6 +2,27 @@
 #define M_PHYSICAL_DEVICE_H_
 
 #if defined(PHYSICAL_DEVICE_IMPLEMENTATION)
+    typedef struct HashEntry {
+	uint32_t key;
+	const char *value;
+	struct HashEntry *next;
+    } HashEntry;
+
+    typedef struct HashBucket {
+	HashEntry *items;
+	size_t count;
+	size_t capacity;
+    } HashBucket;
+
+    uint32_t hash(const char *value) {
+	uint32_t key = 2166136261u;
+	for (size_t i = 0, length = strlen(value); i < length; ++i) {
+	    key ^= (unsigned char)value[i];
+            key *= 16777619u;
+	}
+	return key;
+    }
+
     typedef struct QueueTask {
 	VkResult result;
 	Vulkan *vulkan;
@@ -9,10 +30,10 @@
     } QueueTask;
 
     void *findQueueFamily(void *arg);
-    int pickPhysicalDevice(Renderer *renderer) 
+    int pickPhysicalDevice(Context *context) 
     {
-	Vulkan *vulkan = renderer->vulkan;
-	PhysicalDevice *physicalDevice = renderer->physicalDevice;
+	Vulkan *vulkan = context->vulkan;
+	PhysicalDevice *physicalDevice = context->physicalDevice;
 
 	const char *const requiredExtensions[] = { "VK_KHR_swapchain" };
 	physicalDevice->extensionCount = sizeof(requiredExtensions) / sizeof(*requiredExtensions);
@@ -31,7 +52,6 @@
 		goto clean;
 	    }
 	}
-	
 	uint32_t physicalDeviceCount;
 	VkPhysicalDevice *physicalDevices = NULL;    
 	vulkan->result = vkEnumeratePhysicalDevices(vulkan->instance, &physicalDeviceCount, NULL);
@@ -96,7 +116,7 @@
 	    VK_SAMPLE_COUNT_1_BIT
 	};
 	VkSampleCountFlags counts = physicalDeviceProperties.limits.framebufferColorSampleCounts &
-		physicalDeviceProperties.limits.framebufferDepthSampleCounts;
+	    physicalDeviceProperties.limits.framebufferDepthSampleCounts;
 
 	for (size_t i = 0; i < sizeof(sampleCounts) / sizeof(*sampleCounts); ++i) {
 	    if (counts & sampleCounts[i]) {
@@ -124,21 +144,84 @@
 	    logMessage(LOG_ERROR, "Failed to enumerate device extension properties [%d]\n", vulkan->result);
 	    goto clean;
 	}
+
+	// * =====================================================================
+	HashBucket hashBuckets[10] = {0};
+	
+	for (size_t i = 0; i < extensionPropertyCount; ++i) {
+	    HashEntry *tempHash = malloc(sizeof(*tempHash));
+	    tempHash->key = hash(extensionProperties[i].extensionName);
+	    tempHash->value = extensionProperties[i].extensionName;
+	    tempHash->next = NULL;
+	    size_t index = tempHash->key % 10;
+
+	    if (hashBuckets[index].items == NULL) {
+		hashBuckets[index].items = tempHash;
+	    } else if (tempHash->key < hashBuckets[index].items->key) {
+		tempHash->next = hashBuckets[index].items;
+		hashBuckets[index].items = tempHash;
+	    } else {
+		for (HashEntry *ptr = hashBuckets[index].items; ptr != NULL; ptr = ptr->next) {
+		    if (ptr->next == NULL) {
+			ptr->next = tempHash;
+			break;
+		    }
+		    if (tempHash->key < ptr->next->key) {
+			tempHash->next = ptr->next;
+			ptr->next = tempHash;
+			break;
+		    }
+		}
+	    }
+	}
+	FILE *file = fopen("extensions.txt", "w");
+	if (!file) {
+	    vulkan->result = VK_ERROR_UNKNOWN;
+	    logMessage(LOG_ERROR, "Failed to open file\n");
+	    goto clean;
+	}
+	for (size_t i = 0; i < 10; ++i) {
+	    fprintf(file, "Bucket %zu:\n", i);
+	    for (HashEntry *ptr = hashBuckets[i].items; ptr != NULL; ptr = ptr->next) {
+		fprintf(file, "%u -> %s\n", ptr->key, ptr->value);
+	    }
+	    fputc('\n', file);
+	}
+	
 	for (size_t i = 0; i < physicalDevice->extensionCount; ++i) {
+	    uint32_t key = hash(requiredExtensions[i]);
+	    size_t index = key % 10;
 	    bool found = false;
-	    for (uint32_t j = 0; j < extensionPropertyCount; ++j) {
-		if (strcmp(extensionProperties[j].extensionName, requiredExtensions[i]) == 0) {
-		    logMessage(LOG_INFO, "Enabled Device extension: [%s]\n", requiredExtensions[i]);
+	    for (HashEntry *ptr = hashBuckets[index].items; ptr != NULL && ptr->key <= key; ptr = ptr->next) {
+		if (key == ptr->key && strcmp(requiredExtensions[i], ptr->value) == 0) {
 		    found = true;
+		    logMessage(LOG_INFO, "Enabled Device extension: [%s]\n", ptr->value);
 		    break;
 		}
 	    }
 	    if (!found) {
 		vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
-		logMessage(LOG_ERROR, "Required physical device extension not supported: [%s]\n", requiredExtensions[i]);
+		logMessage(LOG_ERROR, "Required device extension not supported: [%s]\n", requiredExtensions[i]);
 		goto clean;
 	    }
-	}
+	}		
+	// * =====================================================================
+
+	/* for (size_t i = 0; i < physicalDevice->extensionCount; ++i) { */
+	/*     bool found = false; */
+	/*     for (uint32_t j = 0; j < extensionPropertyCount; ++j) { */
+	/* 	if (strcmp(extensionProperties[j].extensionName, requiredExtensions[i]) == 0) { */
+	/* 	    logMessage(LOG_INFO, "Enabled Device extension: [%s]\n", requiredExtensions[i]); */
+	/* 	    found = true; */
+	/* 	    break; */
+	/* 	} */
+	/*     } */
+	/*     if (!found) { */
+	/* 	vulkan->result = VK_ERROR_INITIALIZATION_FAILED; */
+	/* 	logMessage(LOG_ERROR, "Required physical device extension not supported: [%s]\n", requiredExtensions[i]); */
+	/* 	goto clean; */
+	/*     } */
+	/* } */
 	if ((pthread_join(queueThread, NULL)) != 0) {
 	    vulkan->result = VK_ERROR_INITIALIZATION_FAILED; 
 	    logMessage(LOG_ERROR, "Failed to join queue thread\n");

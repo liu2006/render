@@ -24,16 +24,16 @@ int main(int argc, const char **argv)
     PhysicalDevice physicalDevice = {0};
     SwapChain swapChain = {0};
     Pipeline pipeline = {
-	.fname = argv[1],
+	.filePath = argv[1],
     };
-    Renderer renderer = {
+    Context context = {
 	.glfw = &glfw,
 	.vulkan = &vulkan,
 	.physicalDevice = &physicalDevice,
 	.swapChain = &swapChain,
 	.pipeline = &pipeline
     };
-    if (!run(&renderer)) return 1;
+    if (!run(&context)) return 1;
 
     struct timespec startTime, currentTime;
     clock_gettime(CLOCK_MONOTONIC, &startTime);
@@ -49,6 +49,6 @@ int main(int argc, const char **argv)
     printf("\n");
     fflush(stdout);
 
-    cleanup(&renderer);
+    cleanup(&context);
     return 0;
 }

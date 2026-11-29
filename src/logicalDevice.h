@@ -2,10 +2,10 @@
 #define M_LOGICAL_DEVICE_H_
 
 #if defined(LOGICAL_DEVICE_IMPLEMENTATION)
-    int createLogicalDevice(Renderer *renderer)
+    int createLogicalDevice(Context *context)
     {
-	Vulkan *vulkan = renderer->vulkan;
-	PhysicalDevice *physicalDevice = renderer->physicalDevice;
+	Vulkan *vulkan = context->vulkan;
+	PhysicalDevice *physicalDevice = context->physicalDevice;
 
 	float queuePriority = 1.0f;
 	const VkDeviceQueueCreateInfo queueInfo = {

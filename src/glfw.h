@@ -6,9 +6,9 @@
     const int height = 1080;
     const int rate = 165;
 
-    bool createWindow(Renderer *renderer)
+    bool createWindow(Context *context)
     {
-	Glfw *glfw = renderer->glfw;
+	Glfw *glfw = context->glfw;
 	glfwSetErrorCallback(errorCallback);
 	if (!glfwInit()) {
 	    logMessage(LOG_ERROR, "Failed to initialize GLFW\n");

@@ -73,9 +73,9 @@
 	return vulkan->result;
     }
 
-    int createVertexBuffer(Renderer *renderer)
+    int createVertexBuffer(Context *context)
     {
-	Vulkan *vulkan = renderer->vulkan;
+	Vulkan *vulkan = context->vulkan;
 
 	Vertex vertices[] = {
 	    { .position = { -0.5f, -0.5f }, .color = { 1.0f, 0.0f, 0.0f} },
@@ -195,9 +195,9 @@
 	return vulkan->result;
     }
 
-    int createIndexBuffer(Renderer *renderer)
+    int createIndexBuffer(Context *context)
     {
-	Vulkan *vulkan = renderer->vulkan;
+	Vulkan *vulkan = context->vulkan;
 
 	uint32_t indices[] = { 0, 1, 2, 2, 3, 0 }; 
 	VkBuffer stagingBuffer = VK_NULL_HANDLE;

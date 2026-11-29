@@ -4,16 +4,16 @@
 #if defined(PIPELINE_IMPLEMENTATION)
     bool readFile(const char *fname, uint32_t **code, size_t *codeSize);
 
-    int createPipeline(Renderer *renderer) 
+    int createPipeline(Context *context) 
     {	
-	Vulkan *vulkan = renderer->vulkan;
-	PhysicalDevice *physicalDevice = renderer->physicalDevice;
-	SwapChain *swapChain = renderer->swapChain;
-	Pipeline *pipeline = renderer->pipeline;
+	Vulkan *vulkan = context->vulkan;
+	PhysicalDevice *physicalDevice = context->physicalDevice;
+	SwapChain *swapChain = context->swapChain;
+	Pipeline *pipeline = context->pipeline;
 	
 	uint32_t *code = NULL;	
 	size_t codeSize = 0;
-	if (!readFile(pipeline->fname, &code, &codeSize)) goto clean;
+	if (!readFile(pipeline->filePath, &code, &codeSize)) goto clean;
 
 	const VkShaderModuleCreateInfo shaderModuleInfo = {
 	    .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,

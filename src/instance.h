@@ -9,11 +9,11 @@
     } LayerTask;
 
     void *enableLayers(void *arg);
-    int createInstance(Renderer *renderer)
+    int createInstance(Context *context)
     {
 	const char *const requiredLayers[] = { "VK_LAYER_KHRONOS_validation" };
 
-	Vulkan *vulkan = renderer->vulkan;
+	Vulkan *vulkan = context->vulkan;
 	LayerTask layerTask = {
 	    .layers = requiredLayers,
 	    .layerCount = sizeof(requiredLayers) / sizeof(*requiredLayers),

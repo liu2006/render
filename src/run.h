@@ -2,20 +2,20 @@
 #define M_RUN_H_
 
 #if defined(RUN_IMPLEMENTATION)
-    bool run(Renderer *renderer) {
-	if (!createWindow(renderer)) goto clean;
-	if (createInstance(renderer) != VK_SUCCESS) goto clean;
-	if (pickPhysicalDevice(renderer) != VK_SUCCESS) goto clean;
-	if (createLogicalDevice(renderer) != VK_SUCCESS) goto clean;
-	if (createSwapChain(renderer) != VK_SUCCESS) goto clean;
-	if (createCommandPool(renderer) != VK_SUCCESS) goto clean;
-	if (createVertexBuffer(renderer) != VK_SUCCESS) goto clean;
-	if (createIndexBuffer(renderer) != VK_SUCCESS) goto clean;
-	if (createPipeline(renderer) != VK_SUCCESS) goto clean;
-	if (recordCommandBuffer(renderer) != VK_SUCCESS) goto clean;
+    bool run(Context *context) {
+	if (!createWindow(context)) goto clean;
+	if (createInstance(context) != VK_SUCCESS) goto clean;
+	if (pickPhysicalDevice(context) != VK_SUCCESS) goto clean;
+	if (createLogicalDevice(context) != VK_SUCCESS) goto clean;
+	if (createSwapChain(context) != VK_SUCCESS) goto clean;
+	if (createCommandPool(context) != VK_SUCCESS) goto clean;
+	if (createVertexBuffer(context) != VK_SUCCESS) goto clean;
+	if (createIndexBuffer(context) != VK_SUCCESS) goto clean;
+	if (createPipeline(context) != VK_SUCCESS) goto clean;
+	if (recordCommandBuffer(context) != VK_SUCCESS) goto clean;
 	return true; 
  clean:
-	cleanup(renderer);
+	cleanup(context);
 	return false;
     }
 #endif
