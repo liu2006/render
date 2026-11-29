@@ -195,7 +195,7 @@
 	    for (HashEntry *ptr = hashBuckets[index].items; ptr != NULL && ptr->key <= key; ptr = ptr->next) {
 		if (key == ptr->key && strcmp(requiredExtensions[i], ptr->value) == 0) {
 		    found = true;
-		    logMessage(LOG_INFO, "Enabled Device extension: [%s]\n", ptr->value);
+		    logMessage(LOG_INFO, "Enabled device extension: [%s]\n", ptr->value);
 		    break;
 		}
 	    }
