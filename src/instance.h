@@ -2,8 +2,8 @@
 #define M_INSTANCE_H_
 
 #if defined(INSTANCE_IMPLEMENTATION)
-    typedef struct {
-	VkResult taskRes;
+    typedef struct LayerTask {
+	VkResult result;
 	const char *const *layers;
 	size_t layerCount;
     } LayerTask;
@@ -17,7 +17,7 @@
 	LayerTask layerTask = {
 	    .layers = requiredLayers,
 	    .layerCount = sizeof(requiredLayers) / sizeof(*requiredLayers),
-	    .taskRes = VK_SUCCESS
+	    .result = VK_SUCCESS
 	};
 	
 	pthread_t layerThread;
@@ -90,8 +90,8 @@
 	}
 	joined = true;
 	
-	if (layerTask.taskRes != VK_SUCCESS) {
-	    vulkan->result = layerTask.taskRes;
+	if (layerTask.result != VK_SUCCESS) {
+	    vulkan->result = layerTask.result;
 	    logMessage(LOG_ERROR, "Failed to enable layer [%d]\n", vulkan->result);
 	    goto clean;
 	}
@@ -121,7 +121,7 @@
     void *enableLayers(void *arg)
     {
 	LayerTask *layerTask = (LayerTask *)arg;
-	VkResult localRes = layerTask->taskRes;
+	VkResult threadResult = layerTask->result;
 
 	const char * const *layers = layerTask->layers;
 	uint32_t layerCount = layerTask->layerCount;
@@ -130,20 +130,20 @@
 	VkLayerProperties *layerProperties = NULL;
 	
 #if ENABLE_VALIDATION
-	localRes = vkEnumerateInstanceLayerProperties(&layerPropertyCount, NULL);
-	if (localRes != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to enumerate instance layer properties [%d]\n", localRes);
+	threadResult = vkEnumerateInstanceLayerProperties(&layerPropertyCount, NULL);
+	if (threadResult != VK_SUCCESS) {
+	    logMessage(LOG_ERROR, "Failed to enumerate instance layer properties [%d]\n", threadResult);
 	    goto clean;
 	}
 	layerProperties = malloc(sizeof(*layerProperties) * layerPropertyCount);
 	if (!layerProperties) {
-	    localRes = VK_ERROR_OUT_OF_HOST_MEMORY;
+	    threadResult = VK_ERROR_OUT_OF_HOST_MEMORY;
 	    logMessage(LOG_ERROR, "Failed to malloc memory\n");
 	    goto clean;
 	}
-	localRes = vkEnumerateInstanceLayerProperties(&layerPropertyCount, layerProperties);
-	if (localRes != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to enumerate instance layer properties [%d]\n", localRes);
+	threadResult = vkEnumerateInstanceLayerProperties(&layerPropertyCount, layerProperties);
+	if (threadResult != VK_SUCCESS) {
+	    logMessage(LOG_ERROR, "Failed to enumerate instance layer properties [%d]\n", threadResult);
 	    goto clean;
 	}
 	for (size_t i = 0; i < layerCount; ++i) {
@@ -156,7 +156,7 @@
 		}
 	    }
 	    if (!found) {
-		localRes = VK_ERROR_LAYER_NOT_PRESENT;
+		threadResult = VK_ERROR_LAYER_NOT_PRESENT;
 		logMessage(LOG_ERROR, "Required layer is not supported: [%s]\n", layers[i]);
 		goto clean;
 	    }
@@ -169,7 +169,7 @@
 	(void)layerProperties;
 	logMessage(LOG_INFO, "Layer not enabled\n");    
 #endif
-	layerTask->taskRes = localRes; 
+	layerTask->result = threadResult; 
 	return NULL;
     }
 

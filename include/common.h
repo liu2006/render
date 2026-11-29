@@ -13,18 +13,18 @@
 #include <assert.h>
 #include <time.h>
 
-typedef enum {
+typedef enum LogLevel {
     LOG_INFO = 0,
     LOG_WARNING = 1,
     LOG_ERROR = 2
 } LogLevel;
 
-typedef struct {
+typedef struct Glfw {
     bool initialized;
     GLFWwindow *window;
 } Glfw;
 
-typedef struct {
+typedef struct Vulkan {
     VkResult result;
     VkInstance instance;
     VkPhysicalDevice physicalDevice;
@@ -53,7 +53,7 @@ typedef struct {
     VkPipeline graphicsPipeline;
 } Vulkan;
 
-typedef struct {
+typedef struct PhysicalDevice {
     const char **extensions;
     size_t extensionCount;
     
@@ -61,7 +61,7 @@ typedef struct {
     VkSampleCountFlagBits msaaSamples;
 } PhysicalDevice;
 
-typedef struct {
+typedef struct SwapChain {
     VkExtent2D surfaceExtent;
     uint32_t imageCount;
 
@@ -74,25 +74,16 @@ typedef struct {
     VkPresentModeKHR *presentModes;
 } SwapChain;
 
-typedef struct {
+typedef struct Vertex {
     float position[2];
     float color[3];
 } Vertex;
 
-typedef struct {
-    VkBuffer *buffer;
-    VkDeviceMemory *memory;
-    VkDeviceSize size;
-    VkDeviceSize requirementSize;
-    VkBufferUsageFlags usage;
-    VkMemoryPropertyFlags propertyFlags;
-} BufferInfo;
-
-typedef struct {
+typedef struct Pipeline {
     const char *const fname;
 } Pipeline;
 
-typedef struct {
+typedef struct Renderer {
     Glfw *glfw;
     Vulkan *vulkan;
     PhysicalDevice *physicalDevice;
@@ -118,13 +109,9 @@ int createSwapChain(Renderer *renderer);
 
 int createCommandPool(Renderer *renderer);
 
-int createBuffer(Vulkan *vulkan, BufferInfo *buffer);
-
 int createVertexBuffer(Renderer *renderer);
 
 int createIndexBuffer(Renderer *renderer);
-
-bool readFile(const char *fname, uint32_t **code, size_t *codeSize);
 
 int createPipeline(Renderer *renderer);
 

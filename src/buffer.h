@@ -2,6 +2,15 @@
 #define M_BUFFER_H_
 
 #if defined(BUFFER_IMPLEMENTATION)
+    typedef struct BufferInfo {
+	VkBuffer *buffer;
+	VkDeviceMemory *memory;
+	VkDeviceSize size;
+	VkDeviceSize requirementSize;
+	VkBufferUsageFlags usage;
+	VkMemoryPropertyFlags propertyFlags;
+    } BufferInfo;
+
     int createBuffer(Vulkan *vulkan, BufferInfo *buffer) {
 	const VkBufferCreateInfo bufferInfo = {
 	    .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,

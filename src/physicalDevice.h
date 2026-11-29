@@ -2,8 +2,8 @@
 #define M_PHYSICAL_DEVICE_H_
 
 #if defined(PHYSICAL_DEVICE_IMPLEMENTATION)
-    typedef struct {
-	VkResult taskRes;
+    typedef struct QueueTask {
+	VkResult result;
 	Vulkan *vulkan;
 	PhysicalDevice *physicalDevice;
     } QueueTask;
@@ -145,8 +145,8 @@
 	    goto clean;
 	}
 	joined = true;
-	if (queueTask.taskRes != VK_SUCCESS) {
-	    vulkan->result = queueTask.taskRes;
+	if (queueTask.result != VK_SUCCESS) {
+	    vulkan->result = queueTask.result;
 	    logMessage(LOG_ERROR, "Graphics queue not supported [%d]\n", vulkan->result);
 	    goto clean;
 	}
@@ -163,7 +163,7 @@
 	QueueTask *queueTask = (QueueTask *)arg;
 	Vulkan *vulkan = queueTask->vulkan;
 	PhysicalDevice *physicalDevice = queueTask->physicalDevice;
-	VkResult localRes = queueTask->taskRes;
+	VkResult threadResult = queueTask->result;
 
 	uint32_t queueFamilyPropertyCount;
 	VkQueueFamilyProperties *queueFamilyProperties = NULL;
@@ -171,7 +171,7 @@
 	vkGetPhysicalDeviceQueueFamilyProperties(vulkan->physicalDevice, &queueFamilyPropertyCount, NULL);
 	queueFamilyProperties = malloc(sizeof(*queueFamilyProperties) * queueFamilyPropertyCount);
 	if (!queueFamilyProperties) {
-	    localRes = VK_ERROR_OUT_OF_HOST_MEMORY;
+	    threadResult = VK_ERROR_OUT_OF_HOST_MEMORY;
 	    logMessage(LOG_ERROR, "Failed to malloc memory\n");
 	    goto clean;
 	}
@@ -185,13 +185,13 @@
 	    }
 	}
 	if (!supportGraphics) {
-	    localRes = VK_ERROR_INITIALIZATION_FAILED;
+	    threadResult = VK_ERROR_INITIALIZATION_FAILED;
 	    logMessage(LOG_ERROR, "Graphics queue not supported\n");
 	    goto clean;
 	}
  clean:
 	free(queueFamilyProperties);    
-	queueTask->taskRes = localRes; 
+	queueTask->result = threadResult; 
 	return NULL;
     }
 #endif

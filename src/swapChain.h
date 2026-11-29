@@ -2,10 +2,10 @@
 #define M_SWAP_CHAIN_H_
 
 #if defined(SWAP_CHAIN_IMPLEMENTATION)
-    typedef struct {
+    typedef struct SurfaceTask {
 	Vulkan *vulkan;
 	SwapChain *swapChain;
-	VkResult taskRes;
+	VkResult result;
     } SurfaceTask;
 
     void *pickSurfaceProperties(void *arg);
@@ -61,8 +61,8 @@
 	}
 	joined = true;
 	
-	if (surfaceTask.taskRes != VK_SUCCESS) {
-	    vulkan->result = surfaceTask.taskRes;
+	if (surfaceTask.result != VK_SUCCESS) {
+	    vulkan->result = surfaceTask.result;
 	    logMessage(LOG_ERROR, "Failed to pick surface properties [%d]\n", vulkan->result);
 	    goto clean;
 	}
@@ -234,25 +234,25 @@
     {
 	SurfaceTask *surfaceTask = (SurfaceTask *)arg;
 	Vulkan *vulkan = surfaceTask->vulkan;
-	VkResult localRes = VK_SUCCESS;
+	VkResult threadResult = VK_SUCCESS;
 	SwapChain *swapChain = surfaceTask->swapChain;
-	localRes = vkGetPhysicalDeviceSurfaceFormatsKHR(vulkan->physicalDevice, 
+	threadResult = vkGetPhysicalDeviceSurfaceFormatsKHR(vulkan->physicalDevice, 
 							vulkan->surface, &swapChain->formatCount, NULL);
-	if (localRes != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to get surface formats [%d]\n", localRes);
+	if (threadResult != VK_SUCCESS) {
+	    logMessage(LOG_ERROR, "Failed to get surface formats [%d]\n", threadResult);
 	    goto clean;
 	} 
 	swapChain->formats = malloc(sizeof(*swapChain->formats) * swapChain->formatCount);
 	if (!swapChain->formats) {
-	    localRes = VK_ERROR_OUT_OF_HOST_MEMORY;
+	    threadResult = VK_ERROR_OUT_OF_HOST_MEMORY;
 	    logMessage(LOG_ERROR, "Failed to malloc memory\n");
 	    goto clean;
 	}
-	localRes = vkGetPhysicalDeviceSurfaceFormatsKHR(vulkan->physicalDevice, 
+	threadResult = vkGetPhysicalDeviceSurfaceFormatsKHR(vulkan->physicalDevice, 
 							vulkan->surface, &swapChain->formatCount, 
 							swapChain->formats);
-	if (localRes != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to get surface formats [%d]\n", localRes);
+	if (threadResult != VK_SUCCESS) {
+	    logMessage(LOG_ERROR, "Failed to get surface formats [%d]\n", threadResult);
 	    goto clean;
 	}
 	for (uint32_t i = 0; i < swapChain->formatCount; ++i) {
@@ -262,26 +262,26 @@
 		break;
 	    }
 	}
-	localRes = vkGetPhysicalDeviceSurfacePresentModesKHR(vulkan->physicalDevice, 
+	threadResult = vkGetPhysicalDeviceSurfacePresentModesKHR(vulkan->physicalDevice, 
 							     vulkan->surface, 
 							     &swapChain->presentModeCount,
 							     NULL);
-	if (localRes != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to get surface present modes [%d]\n", localRes);
+	if (threadResult != VK_SUCCESS) {
+	    logMessage(LOG_ERROR, "Failed to get surface present modes [%d]\n", threadResult);
 	    goto clean;
 	}     
 	swapChain->presentModes = malloc(sizeof(*swapChain->presentModes) * swapChain->presentModeCount);
 	if (!swapChain->presentModes) {
-	    localRes = VK_ERROR_OUT_OF_HOST_MEMORY;
+	    threadResult = VK_ERROR_OUT_OF_HOST_MEMORY;
 	    logMessage(LOG_ERROR, "Failed to malloc memory\n");
 	    goto clean;
 	}
-	localRes = vkGetPhysicalDeviceSurfacePresentModesKHR(vulkan->physicalDevice, 
+	threadResult = vkGetPhysicalDeviceSurfacePresentModesKHR(vulkan->physicalDevice, 
 							     vulkan->surface, 
 							     &swapChain->presentModeCount,
 							     swapChain->presentModes);
-	if (localRes != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to get surface present modes [%d]\n", localRes);
+	if (threadResult != VK_SUCCESS) {
+	    logMessage(LOG_ERROR, "Failed to get surface present modes [%d]\n", threadResult);
 	    goto clean;
 	}     
 	for (uint32_t i = 0; i < swapChain->presentModeCount; ++i) {
@@ -291,7 +291,7 @@
 	    } 
 	}
  clean:
-	surfaceTask->taskRes = localRes;
+	surfaceTask->result = threadResult;
 	return NULL;
     }
 #endif

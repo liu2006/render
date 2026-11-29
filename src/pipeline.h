@@ -2,6 +2,8 @@
 #define M_PIPELINE_H_
 
 #if defined(PIPELINE_IMPLEMENTATION)
+    bool readFile(const char *fname, uint32_t **code, size_t *codeSize);
+
     int createPipeline(Renderer *renderer) 
     {	
 	Vulkan *vulkan = renderer->vulkan;
