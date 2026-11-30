@@ -150,6 +150,11 @@
 	
 	for (size_t i = 0; i < extensionPropertyCount; ++i) {
 	    HashEntry *tempHash = malloc(sizeof(*tempHash));
+	    if (!tempHash) {
+		vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
+		logMessage(LOG_ERROR, "Failed to malloc memory\n");
+		goto clean;
+	    }
 	    tempHash->key = hash(extensionProperties[i].extensionName);
 	    tempHash->value = extensionProperties[i].extensionName;
 	    tempHash->next = NULL;
@@ -161,14 +166,14 @@
 		tempHash->next = hashBuckets[index].items;
 		hashBuckets[index].items = tempHash;
 	    } else {
-		for (HashEntry *ptr = hashBuckets[index].items; ptr != NULL; ptr = ptr->next) {
-		    if (ptr->next == NULL) {
-			ptr->next = tempHash;
+		for (HashEntry *current = hashBuckets[index].items; current != NULL; current = current->next) {
+		    if (current->next == NULL) {
+			current->next = tempHash;
 			break;
 		    }
-		    if (tempHash->key < ptr->next->key) {
-			tempHash->next = ptr->next;
-			ptr->next = tempHash;
+		    if (tempHash->key < current->next->key) {
+			tempHash->next = current->next;
+			current->next = tempHash;
 			break;
 		    }
 		}
@@ -182,8 +187,8 @@
 	}
 	for (size_t i = 0; i < 10; ++i) {
 	    fprintf(file, "Bucket %zu:\n", i);
-	    for (HashEntry *ptr = hashBuckets[i].items; ptr != NULL; ptr = ptr->next) {
-		fprintf(file, "%u -> %s\n", ptr->key, ptr->value);
+	    for (HashEntry *current = hashBuckets[i].items; current != NULL; current = current->next) {
+		fprintf(file, "%u -> %s\n", current->key, current->value);
 	    }
 	    fputc('\n', file);
 	}
@@ -192,10 +197,10 @@
 	    uint32_t key = hash(requiredExtensions[i]);
 	    size_t index = key % 10;
 	    bool found = false;
-	    for (HashEntry *ptr = hashBuckets[index].items; ptr != NULL && ptr->key <= key; ptr = ptr->next) {
-		if (key == ptr->key && strcmp(requiredExtensions[i], ptr->value) == 0) {
+	    for (HashEntry *current = hashBuckets[index].items; current != NULL && current->key <= key; current = current->next) {
+		if (key == current->key && strcmp(requiredExtensions[i], current->value) == 0) {
 		    found = true;
-		    logMessage(LOG_INFO, "Enabled device extension: [%s]\n", ptr->value);
+		    logMessage(LOG_INFO, "Enabled device extension: [%s]\n", current->value);
 		    break;
 		}
 	    }
@@ -235,6 +240,14 @@
 	}
 	vulkan->result = VK_SUCCESS;
  clean:
+	for (size_t i = 0; i < 10; ++i) {
+	    HashEntry *current = hashBuckets[i].items;
+	    while (current != NULL) {
+		HashEntry *next = current->next;
+		free(current);
+		current = next;
+	    }
+	}
 	if (threadCreated && !joined) pthread_join(queueThread, NULL);
 	free(extensionProperties);
 	free(physicalDevices);

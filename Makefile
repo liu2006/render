@@ -1,4 +1,4 @@
-CC := gcc
+CC := cc
 CFLAGS := -Wall -Wextra -g -O0 -MMD -MP -std=c23
 CPPFLAGS := -Iinclude -Isrc -Ivendor/glfw/include -Ivendor/vulkan/x86_64/include
 LDFLAGS := -Lvendor/vulkan/x86_64/lib/VulkanLoader/lib -Lvendor/glfw/lib64 
