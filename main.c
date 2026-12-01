@@ -25,15 +25,39 @@ uint32_t hash(const char *value)
 
 bool hashTableResize(HashTable *table)
 {
-    if (table->coutn < table->capacity && table->capacity != 0)
+    if (table->count < table->capacity && table->capacity != 0)
 	return true;
     
-    size_t newCapacity = table->capacity ? table->capacity * 2 : 26;
+    size_t newCapacity = table->capacity ? table->capacity + 1 : 26;
     Node **tempBuckets = calloc(newCapacity, sizeof(*tempBuckets));
     if (!tempBuckets) {
 	fprintf(stderr, "Failed to realloc memory\n");
 	return false;
     }
+
+    size_t newCount = 0;
+    for (size_t i = 0; i < table->capacity; ++i) {
+	Node *current = table->buckets[i];
+	while (current != NULL) {
+	    Node *next = current->next;
+	    size_t index = current->key % newCapacity;
+	    Node **ptr = &tempBuckets[index];
+	    while (*ptr != NULL && (*ptr)->key <= current->key)
+		ptr = &(*ptr)->next;
+
+	    current->next = *ptr;
+	    *ptr = current;
+	    
+	    newCount++;
+	    current = next;
+	}
+	free(table->buckets);
+	table->buckets = tempBuckets;
+	table->capacity = newCapacity;
+	table->count = newCount;
+	return true;
+    }
+    
     if (table->buckets != NULL) {
 	memcpy(tempBuckets, table->buckets, sizeof(*tempBuckets) * table->capacity);
 	free(table->buckets);
