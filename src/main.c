@@ -41,8 +41,8 @@ int main(int argc, const char **argv)
 	glfwPollEvents();
 
 	clock_gettime(CLOCK_MONOTONIC, &currentTime);
-	float time = currentTime.tv_sec - startTime.tv_sec + (currentTime.tv_nsec - startTime.tv_nsec) * 1e-9f;
-	printf("\rRun Time: %.1fs", time);
+	double elapsed = currentTime.tv_sec - startTime.tv_sec + (currentTime.tv_nsec - startTime.tv_nsec) * 1e-9;
+	printf("\rRun Time: %.1fs", elapsed);
 	fflush(stdout);
     }
     

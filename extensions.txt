@@ -1,266 +1,297 @@
-Bucket 0:
-131698450 -> VK_EXT_texel_buffer_alignment
-697567440 -> VK_KHR_shader_constant_data
-1133641230 -> VK_KHR_video_encode_intra_refresh
-1373494640 -> VK_KHR_draw_indirect_count
-1666740190 -> VK_KHR_device_fault
-1878721830 -> VK_KHR_variable_pointers
-1971628440 -> VK_EXT_image_drm_format_modifier
-2217395490 -> VK_EXT_external_memory_acquire_unmodified
-2272478420 -> VK_KHR_external_semaphore_fd
-2787074440 -> VK_KHR_maintenance2
-2848879310 -> VK_EXT_mesh_shader
-3702671850 -> VK_KHR_shader_draw_parameters
-3807890490 -> VK_KHR_swapchain_mutable_format
-4150128050 -> VK_EXT_vertex_input_dynamic_state
-4190389510 -> VK_KHR_storage_buffer_storage_class
+Bucket A:
+0x07d98f12 -> VK_EXT_texel_buffer_alignment
+0xa59aa514 -> VK_EXT_4444_formats
+0xac1f6afa -> VK_KHR_maintenance4
+0xb77d1702 -> VK_KHR_pipeline_executable_properties
+0xe1212ad0 -> VK_EXT_load_store_op_none
 
-Bucket 1:
-39535781 -> VK_KHR_external_semaphore
-366476651 -> VK_AMD_shader_core_properties2
-1515762691 -> VK_KHR_dynamic_rendering
-1526328121 -> VK_EXT_descriptor_heap
-1822590751 -> VK_EXT_inline_uniform_block
-1822920271 -> VK_KHR_ray_tracing_maintenance1
-1938405321 -> VK_EXT_host_image_copy
-2081057151 -> VK_EXT_shader_atomic_float2
-2535420311 -> VK_EXT_physical_device_drm
-2691332951 -> VK_KHR_ray_tracing_pipeline
-3033605281 -> VK_KHR_robustness2
-3116670011 -> VK_VALVE_video_encode_rgb_conversion
-3280406741 -> VK_AMD_mixed_attachment_samples
-3330313511 -> VK_KHR_separate_depth_stencil_layouts
-3401931451 -> VK_EXT_image_compression_control
-3511136001 -> VK_EXT_provoking_vertex
-3567177201 -> VK_KHR_external_fence_fd
-3628090931 -> VK_GOOGLE_user_type
-3661685141 -> VK_EXT_depth_range_unrestricted
-3743210831 -> VK_EXT_depth_clip_enable
-3755203531 -> VK_EXT_ycbcr_image_arrays
+Bucket B:
+0x116a4e45 -> VK_EXT_memory_priority
+0x13b669b5 -> VK_EXT_non_seamless_cube_map
+0x2368ff59 -> VK_KHR_push_descriptor
+0x4c470435 -> VK_KHR_shader_fma
+0x51fd8c6f -> VK_EXT_image_view_min_lod
+0x5a58b403 -> VK_KHR_dynamic_rendering
+0x7307e0a3 -> VK_KHR_video_decode_vp9
+0x82b81125 -> VK_AMD_draw_indirect_count
+0xacf8007d -> VK_KHR_internally_synchronized_queues
+0xad1f6c8d -> VK_KHR_maintenance5
+0xc07a7f51 -> VK_GOOGLE_hlsl_functionality1
+0xc38708d5 -> VK_AMD_mixed_attachment_samples
+0xdd397053 -> VK_EXT_image_sliced_view_of_3d
+0xdfd3dbcb -> VK_EXT_ycbcr_image_arrays
 
-Bucket 2:
-49937702 -> VK_KHR_cooperative_matrix
-134169002 -> VK_KHR_video_encode_quantization_map
-178260492 -> VK_EXT_calibrated_timestamps
-235781142 -> VK_EXT_depth_bias_control
-444435222 -> VK_KHR_extended_flags
-666975732 -> VK_KHR_shader_non_semantic_info
-838971082 -> VK_KHR_deferred_host_operations
-939012632 -> VK_KHR_depth_clamp_zero_one
-1211704032 -> VK_EXT_queue_family_foreign
-2337205072 -> VK_KHR_bind_memory2
-2825709632 -> VK_EXT_shader_stencil_export
-3033907172 -> VK_EXT_shader_viewport_index_layer
-3538217562 -> VK_EXT_mutable_descriptor_type
-3720055312 -> VK_KHR_shader_subgroup_rotate
-3905105862 -> VK_KHR_shader_atomic_int64
-4155779922 -> VK_KHR_fragment_shader_barycentric
-4292107442 -> VK_KHR_video_queue
+Bucket C:
+0x0659862c -> VK_EXT_image_compression_control_swapchain
+0x1df65eaa -> VK_KHR_present_id
+0x7584a998 -> VK_EXT_image_drm_format_modifier
+0xc2d6e948 -> VK_KHR_present_id2
 
-Bucket 3:
-2541413 -> VK_EXT_separate_stencil_usage
-86050793 -> VK_EXT_present_timing
-465996243 -> VK_EXT_attachment_feedback_loop_dynamic_state
-489155893 -> VK_KHR_video_decode_h265
-559371633 -> VK_EXT_display_control
-594083673 -> VK_KHR_push_descriptor
-594755653 -> VK_AMD_buffer_marker
-668308663 -> VK_EXT_ycbcr_2plane_444_formats
-852287993 -> VK_EXT_robustness2
-882080793 -> VK_KHR_descriptor_update_template
-1044074193 -> VK_KHR_video_maintenance1
-1288328413 -> VK_KHR_multiview
-1304003333 -> VK_EXT_shader_demote_to_helper_invocation
-1367384763 -> VK_AMD_gpu_shader_int16
-1474401393 -> VK_KHR_video_encode_h265
-1476414873 -> VK_AMD_device_coherent_memory
-1665728313 -> VK_KHR_incremental_present
-2193101093 -> VK_AMD_draw_indirect_count
-2457823853 -> VK_EXT_external_memory_host
-2484258043 -> VK_MESA_image_alignment_control
-2702655953 -> VK_KHR_imageless_framebuffer
-2771097443 -> VK_EXT_custom_resolve
-2787782853 -> VK_EXT_descriptor_buffer
-2795910583 -> VK_KHR_copy_memory_indirect
-2799797863 -> VK_KHR_dedicated_allocation
-2904517773 -> VK_KHR_maintenance5
-2997561423 -> VK_AMD_shader_early_and_late_fragment_tests
-3170793023 -> VK_EXT_shader_replicated_composites
-3310213573 -> VK_AMD_shader_explicit_vertex_parameter
-3644926673 -> VK_KHR_line_rasterization
-3650009073 -> VK_KHR_sampler_mirror_clamp_to_edge
-3711529043 -> VK_EXT_image_sliced_view_of_3d
-3955241553 -> VK_KHR_shader_expect_assume
-4037200423 -> VK_KHR_uniform_buffer_standard_layout
+Bucket D:
+0x6ca78e4f -> VK_KHR_ray_tracing_maintenance1
+0x6cb49913 -> VK_EXT_fragment_shader_interlock
+0x89c1eadf -> VK_KHR_shader_abort
+0x8a228509 -> VK_KHR_pipeline_library
+0x8a23f789 -> VK_KHR_fragment_shading_rate
+0xa8a44ad3 -> VK_KHR_shader_integer_dot_product
+0xca43b7d7 -> VK_EXT_multi_draw
+0xd49ecdf1 -> VK_KHR_external_fence_fd
+0xebc03251 -> VK_KHR_shader_expect_assume
+0xfe103719 -> VK_KHR_video_decode_queue
 
-Bucket 4:
-102296304 -> VK_EXT_tooling_info
-152816984 -> VK_KHR_spirv_1_4
-472378274 -> VK_KHR_video_decode_h264
-502685354 -> VK_KHR_present_id
-839220594 -> VK_EXT_device_generated_commands
-1016004664 -> VK_KHR_get_memory_requirements2
-1027312164 -> VK_EXT_border_color_swizzle
-1119405414 -> VK_EXT_global_priority_query
-1195757594 -> VK_EXT_post_depth_coverage
-1368038454 -> VK_KHR_external_memory
-1425225214 -> VK_KHR_sampler_ycbcr_conversion
-1457623774 -> VK_KHR_video_encode_h264
-1484077624 -> VK_EXT_primitives_generated_query
-1599763504 -> VK_EXT_shader_object
-2049311684 -> VK_KHR_present_wait2
-2532265714 -> VK_INTEL_shader_integer_functions2
-2532921044 -> VK_KHR_dynamic_rendering_local_read
-2643999164 -> VK_EXT_device_memory_report
-2778375444 -> VK_EXT_4444_formats
-2887740154 -> VK_KHR_maintenance4
-2918257724 -> VK_KHR_vulkan_memory_model
-3415911504 -> VK_EXT_subgroup_size_control
+Bucket E:
+0x1c27eba2 -> VK_KHR_video_decode_h264
+0x28a167c0 -> VK_EXT_color_write_enable
+0x32057d72 -> VK_EXT_device_generated_commands
+0x3a3f597e -> VK_KHR_external_fence
+0x4a630670 -> VK_AMD_shader_ballot
+0x6013b11a -> VK_KHR_ray_query
+0x64ad3aca -> VK_EXT_attachment_feedback_loop_layout
+0x7a2603c4 -> VK_KHR_present_wait2
+0x877344d4 -> VK_KHR_external_semaphore_fd
+0x96ef4ef2 -> VK_INTEL_shader_integer_functions2
+0x96f94ed4 -> VK_KHR_dynamic_rendering_local_read
+0xa9ce72ce -> VK_EXT_mesh_shader
+0xd478cc28 -> VK_KHR_swapchain_maintenance1
 
-Bucket 5:
-95973345 -> VK_KHR_workgroup_memory_explicit_layout
-135646325 -> VK_KHR_device_group
-292179525 -> VK_EXT_memory_priority
-646774455 -> VK_EXT_buffer_device_address
-721726665 -> VK_KHR_external_memory_fd
-843171095 -> VK_KHR_driver_properties
-993144085 -> VK_EXT_depth_clip_control
-1158317595 -> VK_EXT_extended_dynamic_state3
-1375571055 -> VK_EXT_image_view_min_lod
-1617465065 -> VK_EXT_line_rasterization
-1788730485 -> VK_KHR_format_feature_flags2
-1823731895 -> VK_EXT_image_2d_view_of_3d
-1823774995 -> VK_EXT_fragment_shader_interlock
-1828538295 -> VK_EXT_shader_uniform_buffer_unsized_array
-1902511415 -> VK_AMD_gpu_shader_half_float
-1913036965 -> VK_KHR_compute_shader_derivatives
-2703186345 -> VK_KHR_maintenance9
-2850874515 -> VK_EXT_shader_subgroup_vote
-2870962535 -> VK_KHR_maintenance7
-2901934205 -> VK_KHR_internally_synchronized_queues
-3137934235 -> VK_KHR_shader_untyped_pointers
-4262475545 -> VK_KHR_video_decode_queue
-4286832745 -> VK_KHR_global_priority
+Bucket F:
+0x1a1a72fd -> VK_EXT_transform_feedback
+0x1b1adee5 -> VK_KHR_acceleration_structure
+0x1d27ed35 -> VK_KHR_video_decode_h265
+0x5b69767b -> VK_EXT_sampler_filter_minmax
+0x6ecaf39d -> VK_KHR_video_encode_queue
+0x8a6d9373 -> VK_EXT_private_data
+0xa6e18667 -> VK_KHR_dedicated_allocation
+0xb4d124a1 -> VK_KHR_robustness2
+0xc6808d27 -> VK_KHR_separate_depth_stencil_layouts
 
-Bucket 6:
-681666496 -> VK_EXT_color_write_enable
-977230206 -> VK_KHR_external_fence
-993741336 -> VK_KHR_video_maintenance2
-1050882006 -> VK_EXT_device_fault
-1141539976 -> VK_EXT_extended_dynamic_state2
-1248003696 -> VK_AMD_shader_ballot
-1393839026 -> VK_EXT_conditional_rendering
-1730901736 -> VK_KHR_load_store_op_none
-2078228246 -> VK_EXT_depth_clamp_control
-2686408726 -> VK_KHR_maintenance8
-2787309716 -> VK_KHR_calibrated_timestamps
-2854184916 -> VK_KHR_maintenance6
-2981550116 -> VK_EXT_pipeline_robustness
-3013958336 -> VK_EXT_depth_clamp_zero_one
-3556927346 -> VK_KHR_8bit_storage
-3564686376 -> VK_KHR_swapchain_maintenance1
-3769867146 -> VK_KHR_shader_quad_control
-3899809386 -> VK_EXT_extended_dynamic_state
-4169012756 -> VK_KHR_performance_query
+Bucket G:
+0x0618eaf0 -> VK_EXT_tooling_info
+0x07ff41aa -> VK_KHR_video_encode_quantization_map
+0x483922e0 -> VK_EXT_queue_family_foreign
+0xac6e4250 -> VK_KHR_maintenance11
+0xc1bfec1c -> VK_KHR_video_encode_av1
+0xe0b39b8a -> VK_KHR_shader_quad_control
 
-Bucket 7:
-12910187 -> VK_EXT_vertex_attribute_divisor
-149277647 -> VK_EXT_custom_border_color
-220420297 -> VK_KHR_shader_relaxed_extended_instruction
-315871047 -> VK_EXT_pipeline_creation_feedback
-330721717 -> VK_EXT_non_seamless_cube_map
-799755197 -> VK_KHR_swapchain
-931377807 -> VK_KHR_pipeline_binary
-938937677 -> VK_KHR_copy_commands2
-1533638267 -> VK_EXT_sampler_filter_minmax
-1745105167 -> VK_VALVE_mutable_descriptor_type
-1746326677 -> VK_EXT_index_type_uint8
-1858794397 -> VK_KHR_video_encode_queue
-1924635607 -> VK_EXT_shader_atomic_float
-2140519467 -> VK_EXT_zero_initialize_device_memory
-2311187167 -> VK_KHR_shader_abort
-2317612937 -> VK_KHR_fragment_shading_rate
-2429681237 -> VK_KHR_shader_maximal_reconvergence
-2718105597 -> VK_KHR_ray_tracing_position_fetch
-2829339347 -> VK_KHR_shader_integer_dot_product
-2837407297 -> VK_KHR_maintenance1
-2909684707 -> VK_KHR_maintenance10
-3221154447 -> VK_EXT_image_robustness
-3229253457 -> VK_GOOGLE_hlsl_functionality1
-3393435607 -> VK_EXT_multi_draw
-3741212757 -> VK_EXT_hdr_metadata
-4083356857 -> VK_EXT_primitive_topology_list_restart
-4203069097 -> VK_EXT_graphics_pipeline_library
-4267318757 -> VK_EXT_map_memory_placed
+Bucket H:
+0x0db444e9 -> VK_KHR_unified_image_layouts
+0x2fab4bbd -> VK_KHR_swapchain
+0x32b2745f -> VK_KHR_image_format_list
+0x6ca2871f -> VK_EXT_inline_uniform_block
+0x9412c4fb -> VK_MESA_image_alignment_control
+0xad6e43e3 -> VK_KHR_maintenance10
+0xbb09139b -> VK_KHR_shader_untyped_pointers
 
-Bucket 8:
-106530348 -> VK_EXT_image_compression_control_swapchain
-358216608 -> VK_KHR_video_decode_av1
-593649928 -> VK_KHR_shader_float_controls2
-666585318 -> VK_NV_compute_shader_derivatives
-714150418 -> VK_AMD_shader_image_load_store_lod
-749578918 -> VK_EXT_host_query_reset
-1043526508 -> VK_VALVE_shader_mixed_float_dot_product
-1246227708 -> VK_KHR_depth_stencil_resolve
-1463214058 -> VK_KHR_shader_float_controls
-1596296718 -> VK_EXT_sample_locations
-1611903258 -> VK_KHR_ray_query
-1689074378 -> VK_EXT_attachment_feedback_loop_layout
-1809066548 -> VK_KHR_shader_subgroup_uniform_control_flow
-2041645568 -> VK_EXT_swapchain_maintenance1
-2105473388 -> VK_EXT_scalar_block_layout
-2107668378 -> VK_EXT_discard_rectangles
-2366397948 -> VK_AMD_gcn_shader
-2721736978 -> VK_GOOGLE_decorate_string
-2842643008 -> VK_EXT_pipeline_creation_cache_control
-2892907088 -> VK_KHR_maintenance11
-3078428418 -> VK_KHR_pipeline_executable_properties
-3082762038 -> VK_KHR_shader_float16_int8
-3198524388 -> VK_EXT_shader_image_atomic_int64
-3250580508 -> VK_KHR_video_encode_av1
-3268864328 -> VK_KHR_present_id2
-3397900098 -> VK_EXT_conservative_rasterization
-3495915548 -> VK_EXT_memory_budget
-3777047248 -> VK_EXT_load_store_op_none
-3802242358 -> VK_AMD_shader_trinary_minmax
-3983824798 -> VK_KHR_present_wait
-4211657308 -> VK_KHR_shader_subgroup_extended_types
+Bucket I:
+0x091bcd58 -> VK_KHR_spirv_1_4
+0x3d3b8a24 -> VK_EXT_border_color_swizzle
+0x53144bb2 -> VK_EXT_conditional_rendering
+0xca87d742 -> VK_EXT_conservative_rasterization
+0xd05f701c -> VK_EXT_memory_budget
+0xe8c32fc6 -> VK_KHR_shader_atomic_int64
+0xf7b42b52 -> VK_KHR_fragment_shader_barycentric
+0xf9c44506 -> VK_KHR_storage_buffer_storage_class
 
-Bucket 9:
-229917929 -> VK_KHR_unified_image_layouts
-255073519 -> VK_KHR_map_memory2
-290467979 -> VK_EXT_shader_module_identifier
-437940989 -> VK_EXT_transform_feedback
-454745829 -> VK_KHR_acceleration_structure
-547857309 -> VK_KHR_timeline_semaphore
-584106159 -> VK_KHR_buffer_device_address
-706751069 -> VK_KHR_create_renderpass2
-759880699 -> VK_AMD_shader_core_properties
-827946539 -> VK_EXT_descriptor_indexing
-850555999 -> VK_KHR_image_format_list
-940740109 -> VK_KHR_device_address_commands
-1175930929 -> VK_EXT_external_memory_dma_buf
-1270313839 -> VK_EXT_primitive_restart_index
-1271792639 -> VK_EXT_dynamic_rendering_unused_attachments
-1279722549 -> VK_KHR_shader_fma
-1309356169 -> VK_KHR_synchronization2
-1491439349 -> VK_KHR_16bit_storage
-1510551969 -> VK_EXT_global_priority
-1777773469 -> VK_KHR_index_type_uint8
-1799425989 -> VK_EXT_nested_command_buffer
-1929896099 -> VK_KHR_video_decode_vp9
-2030592999 -> VK_KHR_relaxed_block_layout
-2317518089 -> VK_KHR_pipeline_library
-2322436979 -> VK_EXT_private_data
-2649501419 -> VK_EXT_device_address_binding_report
-2761396939 -> VK_AMD_memory_overallocation_behavior
-2775859779 -> VK_KHR_zero_initialize_workgroup_memory
-2803852059 -> VK_KHR_maintenance3
-3839993159 -> VK_KHR_shader_clock
-3841866509 -> VK_EXT_legacy_vertex_attributes
-3966811849 -> VK_EXT_pipeline_library_group_handles
-3970463909 -> VK_EXT_shader_subgroup_ballot
-4096607909 -> VK_EXT_pci_bus_info
-4124970289 -> VK_KHR_shader_terminate_invocation
-4157977459 -> VK_KHR_vertex_attribute_divisor
+Bucket J:
+0x0815cc75 -> VK_KHR_device_group
+0x1150308b -> VK_EXT_shader_module_identifier
+0x27d594b7 -> VK_EXT_ycbcr_2plane_444_formats
+0x34937c19 -> VK_KHR_descriptor_update_template
+0x3783b28f -> VK_KHR_pipeline_binary
+0x4db98305 -> VK_EXT_shader_demote_to_helper_invocation
+0x6a9ddc75 -> VK_KHR_format_feature_flags2
+0x90d1fe55 -> VK_KHR_shader_maximal_reconvergence
+0xcac55abb -> VK_EXT_image_compression_control
+0xd147af01 -> VK_EXT_provoking_vertex
+0xd98eb7f1 -> VK_KHR_sampler_mirror_clamp_to_edge
+0xdefe6055 -> VK_EXT_hdr_metadata
+0xdf1cdd4f -> VK_EXT_depth_clip_enable
+0xeca878a5 -> VK_EXT_shader_subgroup_ballot
+0xf0a2ca27 -> VK_KHR_uniform_buffer_standard_layout
 
+Bucket K:
+0x1a7d8b16 -> VK_KHR_extended_flags
+0x2cadaaa6 -> VK_EXT_host_query_reset
+0x42b8c566 -> VK_EXT_global_priority_query
+0x54f335fe -> VK_KHR_sampler_ycbcr_conversion
+0x7da0779a -> VK_EXT_discard_rectangles
+0xa96f4a40 -> VK_EXT_pipeline_creation_cache_control
+0xb4d5bfe4 -> VK_EXT_shader_viewport_index_layer
+
+Bucket L:
+0x12d3cf47 -> VK_EXT_pipeline_creation_feedback
+0x1bc689d3 -> VK_EXT_attachment_feedback_loop_dynamic_state
+0x23734045 -> VK_AMD_buffer_marker
+0x2a202a5d -> VK_KHR_create_renderpass2
+0x32cce1f9 -> VK_EXT_robustness2
+0x3b322d15 -> VK_EXT_depth_clip_control
+0x58004d99 -> VK_AMD_device_coherent_memory
+0x6cb3f0b7 -> VK_EXT_image_2d_view_of_3d
+0x72b79bd7 -> VK_EXT_shader_atomic_float
+0xa62a30c5 -> VK_EXT_descriptor_buffer
+0xa6a635b7 -> VK_KHR_copy_memory_indirect
+0xd9412ad1 -> VK_KHR_line_rasterization
+0xf5de0d31 -> VK_KHR_shader_terminate_invocation
+
+Bucket M:
+0x0e0dbc16 -> VK_EXT_depth_bias_control
+0x37f83218 -> VK_KHR_depth_clamp_zero_one
+0x3c8f0038 -> VK_KHR_get_memory_requirements2
+0xa23a6912 -> VK_GOOGLE_decorate_string
+0xb1b6d824 -> VK_EXT_pipeline_robustness
+0xb3a55ac0 -> VK_EXT_depth_clamp_zero_one
+0xddbb8a10 -> VK_KHR_shader_subgroup_rotate
+0xf87e1614 -> VK_KHR_performance_query
+0xffd45cb2 -> VK_KHR_video_queue
+
+Bucket N:
+0x05b86fe1 -> VK_KHR_workgroup_memory_explicit_layout
+0x22d0c0af -> VK_KHR_buffer_device_address
+0x3241c517 -> VK_KHR_driver_properties
+0x4bce03ff -> VK_EXT_dynamic_rendering_unused_attachments
+0x6804310f -> VK_VALVE_mutable_descriptor_type
+0xb9c49c3b -> VK_VALVE_video_encode_rgb_conversion
+0xe4fe3b0d -> VK_EXT_legacy_vertex_attributes
+0xec70bec9 -> VK_EXT_pipeline_library_group_handles
+0xfe5a1de5 -> VK_EXT_map_memory_placed
+0xff83e069 -> VK_KHR_global_priority
+
+Bucket O:
+0x23626108 -> VK_KHR_shader_float_controls2
+0x3201aeca -> VK_KHR_deferred_host_operations
+0x5f5a7430 -> VK_EXT_shader_object
+0x79b10a00 -> VK_EXT_swapchain_maintenance1
+0x9d9839bc -> VK_EXT_device_memory_report
+0xa01f5816 -> VK_KHR_maintenance8
+0xe2f7cc3a -> VK_KHR_swapchain_mutable_format
+0xfb08ca5c -> VK_KHR_shader_subgroup_extended_types
+
+Bucket P:
+0x21575571 -> VK_EXT_display_control
+0x268cfeb7 -> VK_EXT_buffer_device_address
+0x37f70d4d -> VK_KHR_copy_commands2
+0x4bb7736f -> VK_EXT_primitive_restart_index
+0x6348ff39 -> VK_KHR_incremental_present
+0xa11f59a9 -> VK_KHR_maintenance9
+0xa49792cb -> VK_AMD_memory_overallocation_behavior
+0xe4e1a547 -> VK_KHR_shader_clock
+
+Bucket Q:
+0x3b3b4a18 -> VK_KHR_video_maintenance2
+0x518a9c36 -> VK_KHR_external_memory
+0x58753a38 -> VK_EXT_primitives_generated_query
+0x5f258e0e -> VK_EXT_sample_locations
+0x6bd42a34 -> VK_KHR_shader_subgroup_uniform_control_flow
+0x7bdf3f16 -> VK_EXT_depth_clamp_control
+0xf75dedb2 -> VK_EXT_vertex_input_dynamic_state
+
+Bucket R:
+0x0026c765 -> VK_EXT_separate_stencil_usage
+0x00c4fe6b -> VK_EXT_vertex_attribute_divisor
+0x3159762b -> VK_EXT_descriptor_indexing
+0x46174831 -> VK_EXT_external_memory_dma_buf
+0x4e0b3089 -> VK_KHR_synchronization2
+0x5180a2bb -> VK_AMD_gpu_shader_int16
+0x5a0931a1 -> VK_EXT_global_priority
+0x6816d495 -> VK_EXT_index_type_uint8
+0x69f6ab9d -> VK_KHR_index_type_uint8
+0x7c0a697f -> VK_EXT_shader_atomic_float2
+0x927f6a6d -> VK_EXT_external_memory_host
+0xa5744243 -> VK_KHR_zero_initialize_workgroup_memory
+0xbffeea8f -> VK_EXT_image_robustness
+0xc54dd9c5 -> VK_AMD_shader_explicit_vertex_parameter
+0xf42d46a5 -> VK_EXT_pci_bus_info
+
+Bucket S:
+0x3ea32fd6 -> VK_EXT_device_fault
+0x440a8488 -> VK_EXT_extended_dynamic_state2
+0x4745d01a -> VK_EXT_post_depth_coverage
+0x672b76e8 -> VK_KHR_load_store_op_none
+0x7d7ef96c -> VK_EXT_scalar_block_layout
+0x8d0c5dfc -> VK_AMD_gcn_shader
+0xa86ce840 -> VK_EXT_shader_stencil_export
+0xadf1143c -> VK_KHR_vulkan_memory_model
+0xb7bf3736 -> VK_KHR_shader_float16_int8
+0xcb9aac50 -> VK_EXT_subgroup_size_control
+0xe2a19d36 -> VK_AMD_shader_trinary_minmax
+0xe8725e6a -> VK_EXT_extended_dynamic_state
+0xed74579e -> VK_KHR_present_wait
+
+Bucket T:
+0x0d2358c9 -> VK_KHR_shader_relaxed_extended_instruction
+0x2d4adbfb -> VK_AMD_shader_core_properties
+0x3e3b4ed1 -> VK_KHR_video_maintenance1
+0x450a861b -> VK_EXT_extended_dynamic_state3
+0x5af9eb39 -> VK_EXT_descriptor_heap
+0x790863e7 -> VK_KHR_relaxed_block_layout
+0x9dec2eeb -> VK_EXT_device_address_binding_report
+0xfa85bea9 -> VK_EXT_graphics_pipeline_library
+
+Bucket U:
+0x0aa00a0c -> VK_EXT_calibrated_timestamps
+0x27c13df4 -> VK_KHR_shader_non_semantic_info
+0x2a911212 -> VK_AMD_shader_image_load_store_lod
+0x4391fe0e -> VK_KHR_video_encode_intra_refresh
+0x5736dfea -> VK_KHR_shader_float_controls
+0x8b4eeb50 -> VK_KHR_bind_memory2
+0xa61f6188 -> VK_KHR_maintenance2
+0xbea59be4 -> VK_EXT_shader_image_atomic_int64
+0xdcb249ea -> VK_KHR_shader_draw_parameters
+
+Bucket V:
+0x15d7fd6b -> VK_AMD_shader_core_properties2
+0x4cca54dd -> VK_KHR_multiview
+0x60688ee9 -> VK_EXT_line_rasterization
+0x7206a0a5 -> VK_KHR_compute_shader_derivatives
+0x7389b7c9 -> VK_EXT_host_image_copy
+0x7f95bc2b -> VK_EXT_zero_initialize_device_memory
+0x971f7197 -> VK_EXT_physical_device_drm
+0xa06a7b57 -> VK_KHR_ray_tracing_pipeline
+0xa71f631b -> VK_KHR_maintenance3
+0xa9ece493 -> VK_EXT_shader_subgroup_vote
+0xbcfe763f -> VK_EXT_shader_replicated_composites
+0xf36314b9 -> VK_EXT_primitive_topology_list_restart
+
+Bucket W:
+0x02f9fd26 -> VK_KHR_cooperative_matrix
+0x1559f3a0 -> VK_KHR_video_decode_av1
+0x27bb48e6 -> VK_NV_compute_shader_derivatives
+0x56e192de -> VK_KHR_video_encode_h264
+0xa622f894 -> VK_KHR_calibrated_timestamps
+0xd2e4ea5a -> VK_EXT_mutable_descriptor_type
+
+Bucket X:
+0x052107e9 -> VK_EXT_present_timing
+0x2b04acc9 -> VK_KHR_external_memory_fd
+0x38128e0d -> VK_KHR_device_address_commands
+0x57e19471 -> VK_KHR_video_encode_h265
+0x58e58ef5 -> VK_KHR_16bit_storage
+0x6b410fc5 -> VK_EXT_nested_command_buffer
+0xa11741d1 -> VK_KHR_imageless_framebuffer
+0xa52b9763 -> VK_EXT_custom_resolve
+0xa91f6641 -> VK_KHR_maintenance1
+0xd8404633 -> VK_GOOGLE_user_type
+0xda40e195 -> VK_EXT_depth_range_unrestricted
+
+Bucket Y:
+0x299408d0 -> VK_KHR_shader_constant_data
+0x3e32f36c -> VK_VALVE_shader_mixed_float_dot_product
+0x4a47ecfc -> VK_KHR_depth_stencil_resolve
+0x51dddd70 -> VK_KHR_draw_indirect_count
+0x63586fde -> VK_KHR_device_fault
+0x6ffb0526 -> VK_KHR_variable_pointers
+0x842ac522 -> VK_EXT_external_memory_acquire_unmodified
+0xaa1f67d4 -> VK_KHR_maintenance6
+0xd4026772 -> VK_KHR_8bit_storage
+
+Bucket Z:
+0x025b44a5 -> VK_KHR_external_semaphore
+0x08e5cbcf -> VK_EXT_custom_border_color
+0x0f341cef -> VK_KHR_map_memory2
+0x20a7a39d -> VK_KHR_timeline_semaphore
+0x6cfd47b7 -> VK_EXT_shader_uniform_buffer_unsized_array
+0x71660537 -> VK_AMD_gpu_shader_half_float
+0xa202fffd -> VK_KHR_ray_tracing_position_fetch
+0xab1f6967 -> VK_KHR_maintenance7
+0xb2ab284f -> VK_AMD_shader_early_and_late_fragment_tests
+0xf7d5b373 -> VK_KHR_vertex_attribute_divisor

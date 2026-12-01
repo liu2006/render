@@ -2,17 +2,17 @@
 #define M_PHYSICAL_DEVICE_H_
 
 #if defined(PHYSICAL_DEVICE_IMPLEMENTATION)
-    typedef struct HashEntry {
+    typedef struct Node {
 	uint32_t key;
 	const char *value;
-	struct HashEntry *next;
-    } HashEntry;
+	struct Node *next;
+    } Node;
 
-    typedef struct HashBucket {
-	HashEntry *items;
+    typedef struct HashTable {
+	Node *items;
 	size_t count;
 	size_t capacity;
-    } HashBucket;
+    } HashTable;
 
     uint32_t hash(const char *value) {
 	uint32_t key = 2166136261u;
@@ -67,7 +67,6 @@
 	    logMessage(LOG_ERROR, "Failed to malloc memory\n");
 	    goto clean;
 	}
-	
 	vulkan->result = vkEnumeratePhysicalDevices(vulkan->instance, &physicalDeviceCount, physicalDevices);
 	if (vulkan->result != VK_SUCCESS || physicalDeviceCount == 0) {
 	    if (vulkan->result == VK_SUCCESS) vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
@@ -117,7 +116,7 @@
 	};
 	VkSampleCountFlags counts = physicalDeviceProperties.limits.framebufferColorSampleCounts &
 	    physicalDeviceProperties.limits.framebufferDepthSampleCounts;
-
+	
 	for (size_t i = 0; i < sizeof(sampleCounts) / sizeof(*sampleCounts); ++i) {
 	    if (counts & sampleCounts[i]) {
 		physicalDevice->msaaSamples = sampleCounts[i];
@@ -125,7 +124,7 @@
 	    }
 	}
 	logMessage(LOG_INFO, "Selected MSAA [x%u] samples\n", physicalDevice->msaaSamples);
-
+	
 	uint32_t extensionPropertyCount;
 	VkExtensionProperties *extensionProperties = NULL;
 	vulkan->result = vkEnumerateDeviceExtensionProperties(vulkan->physicalDevice, NULL, &extensionPropertyCount, NULL);
@@ -144,12 +143,14 @@
 	    logMessage(LOG_ERROR, "Failed to enumerate device extension properties [%d]\n", vulkan->result);
 	    goto clean;
 	}
-
 	// * =====================================================================
-	HashBucket hashBuckets[10] = {0};
+
+	struct timespec startTime;
+	clock_gettime(CLOCK_MONOTONIC, &startTime);
+	HashTable hashTables[26] = {0};
 	
 	for (size_t i = 0; i < extensionPropertyCount; ++i) {
-	    HashEntry *tempHash = malloc(sizeof(*tempHash));
+	    Node *tempHash = malloc(sizeof(*tempHash));
 	    if (!tempHash) {
 		vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
 		logMessage(LOG_ERROR, "Failed to malloc memory\n");
@@ -158,15 +159,15 @@
 	    tempHash->key = hash(extensionProperties[i].extensionName);
 	    tempHash->value = extensionProperties[i].extensionName;
 	    tempHash->next = NULL;
-	    size_t index = tempHash->key % 10;
+	    uint32_t index = tempHash->key % 26;
 
-	    if (hashBuckets[index].items == NULL) {
-		hashBuckets[index].items = tempHash;
-	    } else if (tempHash->key < hashBuckets[index].items->key) {
-		tempHash->next = hashBuckets[index].items;
-		hashBuckets[index].items = tempHash;
+	    if (hashTables[index].items == NULL) {
+		hashTables[index].items = tempHash;
+	    } else if (tempHash->key < hashTables[index].items->key) {
+		tempHash->next = hashTables[index].items;
+		hashTables[index].items = tempHash;
 	    } else {
-		for (HashEntry *current = hashBuckets[index].items; current != NULL; current = current->next) {
+		for (Node *current = hashTables[index].items; current != NULL; current = current->next) {
 		    if (current->next == NULL) {
 			current->next = tempHash;
 			break;
@@ -179,25 +180,27 @@
 		}
 	    }
 	}
-	FILE *file = fopen("extensions.txt", "w");
-	if (!file) {
-	    vulkan->result = VK_ERROR_UNKNOWN;
-	    logMessage(LOG_ERROR, "Failed to open file\n");
-	    goto clean;
-	}
-	for (size_t i = 0; i < 10; ++i) {
-	    fprintf(file, "Bucket %zu:\n", i);
-	    for (HashEntry *current = hashBuckets[i].items; current != NULL; current = current->next) {
-		fprintf(file, "%u -> %s\n", current->key, current->value);
-	    }
-	    fputc('\n', file);
-	}
+	/* FILE *file = fopen("extensions.txt", "w"); */
+	/* if (!file) { */
+	/*     vulkan->result = VK_ERROR_UNKNOWN; */
+	/*     logMessage(LOG_ERROR, "Failed to open file\n"); */
+	/*     goto clean; */
+	/* } */
+	/* for (size_t i = 0; i < 26; ++i) { */
+	/*     if (hashTables[i].items == NULL) */
+	/* 	continue; */
+	/*     fprintf(file, "Bucket %c:\n", hashTables[i].items->key % 26 + 'A'); */
+	/*     for (Node *current = hashTables[i].items; current != NULL; current = current->next) { */
+	/* 	fprintf(file, "%#.8x -> %s\n", current->key, current->value); */
+	/*     } */
+	/*     fputc('\n', file); */
+	/* } */
 	
 	for (size_t i = 0; i < physicalDevice->extensionCount; ++i) {
 	    uint32_t key = hash(requiredExtensions[i]);
-	    size_t index = key % 10;
+	    size_t index = key % 26;
 	    bool found = false;
-	    for (HashEntry *current = hashBuckets[index].items; current != NULL && current->key <= key; current = current->next) {
+	    for (Node *current = hashTables[index].items; current != NULL && current->key <= key; current = current->next) {
 		if (key == current->key && strcmp(requiredExtensions[i], current->value) == 0) {
 		    found = true;
 		    logMessage(LOG_INFO, "Enabled device extension: [%s]\n", current->value);
@@ -209,9 +212,15 @@
 		logMessage(LOG_ERROR, "Required device extension not supported: [%s]\n", requiredExtensions[i]);
 		goto clean;
 	    }
-	}		
-	// * =====================================================================
 
+	}
+	struct timespec currentTime;
+	clock_gettime(CLOCK_MONOTONIC, &currentTime);
+	double elapsed = currentTime.tv_sec - startTime.tv_sec + (currentTime.tv_nsec - startTime.tv_nsec) * 1e-9;
+	printf("run time: %f\n", elapsed);
+	// * =====================================================================
+	/* struct timespec startTime, currentTime; */
+	/* clock_gettime(CLOCK_MONOTONIC, &startTime); */
 	/* for (size_t i = 0; i < physicalDevice->extensionCount; ++i) { */
 	/*     bool found = false; */
 	/*     for (uint32_t j = 0; j < extensionPropertyCount; ++j) { */
@@ -227,6 +236,10 @@
 	/* 	goto clean; */
 	/*     } */
 	/* } */
+	/* clock_gettime(CLOCK_MONOTONIC, &currentTime); */
+	/* double elapsed = currentTime.tv_sec - startTime.tv_sec + (currentTime.tv_nsec - startTime.tv_nsec) * 1e-9f; */
+	/* printf("run time: %.12f\n", elapsed); */
+	
 	if ((pthread_join(queueThread, NULL)) != 0) {
 	    vulkan->result = VK_ERROR_INITIALIZATION_FAILED; 
 	    logMessage(LOG_ERROR, "Failed to join queue thread\n");
@@ -240,14 +253,14 @@
 	}
 	vulkan->result = VK_SUCCESS;
  clean:
-	for (size_t i = 0; i < 10; ++i) {
-	    HashEntry *current = hashBuckets[i].items;
-	    while (current != NULL) {
-		HashEntry *next = current->next;
-		free(current);
-		current = next;
-	    }
-	}
+	/* for (size_t i = 0; i < 10; ++i) { */
+	/*     Node *current = hashTables[i].items; */
+	/*     while (current != NULL) { */
+	/* 	Node *next = current->next; */
+	/* 	free(current); */
+	/* 	current = next; */
+	/*     } */
+	/* } */
 	if (threadCreated && !joined) pthread_join(queueThread, NULL);
 	free(extensionProperties);
 	free(physicalDevices);
