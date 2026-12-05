@@ -1,5 +1,5 @@
-#ifndef M_PIPELINE_H_
-#define M_PIPELINE_H_
+#ifndef L_PIPELINE_H_
+#define L_PIPELINE_H_
 
 #if defined(PIPELINE_IMPLEMENTATION)
     bool readFile(const char *fname, uint32_t **code, size_t *codeSize);
@@ -24,7 +24,7 @@
 	};
 	vulkan->result = vkCreateShaderModule(vulkan->device,&shaderModuleInfo, NULL, &vulkan->shaderModule);
 	if (vulkan->result != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to create shader module\n");
+	    logMessage(POP_ERROR, "Failed to create shader module\n");
 	    goto clean;
 	}
 	const VkPipelineShaderStageCreateInfo vertShaderStageInfo = {
@@ -183,7 +183,7 @@
 	
 	vulkan->result = vkCreatePipelineLayout(vulkan->device, &layoutInfo, NULL, &vulkan->pipelineLayout);
 	if (vulkan->result != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to create pipeline layout\n");
+	    logMessage(POP_ERROR, "Failed to create pipeline layout\n");
 	    goto clean;
 	}
 	const VkGraphicsPipelineCreateInfo graphicsPipelineInfo = {
@@ -210,11 +210,11 @@
 	vulkan->result = vkCreateGraphicsPipelines(vulkan->device,
 						   VK_NULL_HANDLE, 1, &graphicsPipelineInfo, NULL, &vulkan->graphicsPipeline);
 	if (vulkan->result != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to create graphics pipeline\n");
+	    logMessage(POP_ERROR, "Failed to create graphics pipeline\n");
 	    goto clean;
 	}
 	vulkan->result = VK_SUCCESS;
-	logMessage(LOG_INFO, "Graphics pipeline created\n ");
+	logMessage(POP_INFO, "Graphics pipeline created\n ");
  clean:
 	free(code);
 	return vulkan->result;
@@ -224,45 +224,45 @@
 	FILE *shaderFile = NULL;
 	shaderFile = fopen(fname, "rb");
 	if (!shaderFile) {
-	    logMessage(LOG_ERROR, "Failed to open shader file\n");
+	    logMessage(POP_ERROR, "Failed to open shader file\n");
 	    return false;
 	}
 	if (fseek(shaderFile, 0, SEEK_END) != 0) {
-	    logMessage(LOG_ERROR, "Failed to seek shader file\n");
+	    logMessage(POP_ERROR, "Failed to seek shader file\n");
 	    fclose(shaderFile);
 	    return false;
 	}
 	long int pos = ftell(shaderFile);
 	if (pos == -1L) {
-	    logMessage(LOG_ERROR, "Failed to get shader file size\n");
+	    logMessage(POP_ERROR, "Failed to get shader file size\n");
 	    fclose(shaderFile);
 	    return false;
 	}
 	*codeSize = (size_t)pos;
 	if (*codeSize % sizeof(**code) != 0 || *codeSize == 0) {
-	    logMessage(LOG_ERROR, "Invalid SPIR-V file size\n");
+	    logMessage(POP_ERROR, "Invalid SPIR-V file size\n");
 	    fclose(shaderFile);
 	    return false;
 	}
 	*code = malloc(*codeSize);
 	if (!*code) {
-	    logMessage(LOG_ERROR, "Failed to malloc memory\n");
+	    logMessage(POP_ERROR, "Failed to malloc memory\n");
 	    fclose(shaderFile);
 	    return false;
 	}
 	if (fseek(shaderFile, 0, SEEK_SET) != 0) {
-	    logMessage(LOG_ERROR, "Failed to seek shader file\n");
+	    logMessage(POP_ERROR, "Failed to seek shader file\n");
 	    fclose(shaderFile);
 	    return false;
 	}
 	size_t count = *codeSize / sizeof(**code);
 	size_t readCount = fread(*code, sizeof(**code), count, shaderFile);
 	if (readCount != count) {
-	    logMessage(LOG_ERROR, "Failed to read shader file\n");
+	    logMessage(POP_ERROR, "Failed to read shader file\n");
 	    fclose(shaderFile);
 	    return false;
 	}
-	logMessage(LOG_INFO, "Shader file loaded\n");
+	logMessage(POP_INFO, "Shader file loaded\n");
 	fclose(shaderFile);
 	return true;
     }

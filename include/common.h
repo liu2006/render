@@ -1,6 +1,11 @@
-#ifndef COMMON_H_
-#define COMMON_H_
-#define _POSIX_C_SOURCE 200809L 
+#ifndef L_COMMON_H_
+#define L_COMMON_H_
+
+#ifdef NDEBUG
+#define ENABLE_VALIDATION 0
+#else 
+#define ENABLE_VALIDATION 1
+#endif
 
 #include <vulkan/vulkan.h>
 #include <GLFW/glfw3.h>
@@ -14,9 +19,8 @@
 #include <time.h>
 
 typedef enum LogLevel {
-    LOG_INFO = 0,
-    LOG_WARNING = 1,
-    LOG_ERROR = 2
+    POP_INFO = 0,
+    POP_ERROR = 1
 } LogLevel;
 
 typedef struct Glfw {
@@ -90,6 +94,9 @@ typedef struct Context {
     SwapChain *swapChain;
     Pipeline *pipeline;
 } Context;
+    
+#define logMessage(level, ...)\
+logMessageImpl(level, __FILE__, __LINE__, __VA_ARGS__)
 
 void logMessageImpl(LogLevel level, const char *file, int line, const char *format, ...);
 bool run(Context *renderer);
@@ -117,18 +124,9 @@ int createPipeline(Context *renderer);
 
 int recordCommandBuffer(Context *renderer);
 
-#ifdef NDEBUG
-#define ENABLE_VALIDATION 0
-#else 
-#define ENABLE_VALIDATION 1
-#endif
-
 #if defined(LOG_MESSAGE_IMPLEMENTATION)
 #include "logMessage.h"
 #endif
-    
-#define logMessage(level, ...)\
-logMessageImpl(level, __FILE__, __LINE__, __VA_ARGS__)
 
 #if defined(CLEANUP_IMPLEMENTATION)
 #include "cleanup.h"
@@ -173,5 +171,5 @@ logMessageImpl(level, __FILE__, __LINE__, __VA_ARGS__)
 #if defined(COMMAND_BUFFER_IMPLEMENTATION)
 #include "commandBuffer.h"
 #endif
-    
+
 #endif 

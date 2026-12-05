@@ -1,34 +1,37 @@
-#ifndef M_GLFW_H_
-#define M_GLFW_H_
+#ifndef L_GLFW_H_
+#define L_GLFW_H_
+
 
 #if defined(GLFW_IMPLEMENTATION)
-    const int width = 1920;
-    const int height = 1080;
-    const int rate = 165;
+    enum {
+	WINDOW_WIDTH = 1920,
+	WINDOW_HEIGHT = 1080,
+	WINDOW_RATE = 165
+    };
 
     bool createWindow(Context *context)
     {
 	Glfw *glfw = context->glfw;
 	glfwSetErrorCallback(errorCallback);
 	if (!glfwInit()) {
-	    logMessage(LOG_ERROR, "Failed to initialize GLFW\n");
+	    logMessage(POP_ERROR, "Failed to initialize GLFW\n");
 	    return false;
 	}
 	glfw->initialized = true;
-	logMessage(LOG_INFO, "GLFW initialized\n");
+	logMessage(POP_INFO, "GLFW initialized\n");
 	
 	glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
 	glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
 	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-	glfwWindowHint(GLFW_REFRESH_RATE, rate);
+	glfwWindowHint(GLFW_REFRESH_RATE, WINDOW_RATE);
 
-	glfw->window = glfwCreateWindow(width, height, "vulkan", NULL, NULL);
+	glfw->window = glfwCreateWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "vulkan", NULL, NULL);
 	if (!glfw->window) {
-	    logMessage(LOG_ERROR, "Failed to create GLFW window\n");
+	    logMessage(POP_ERROR, "Failed to create GLFW window\n");
 	    glfwTerminate();
 	    return false;
 	}
-	logMessage(LOG_INFO, "Glfw window Created\n");
+	logMessage(POP_INFO, "Glfw window Created\n");
 	glfwSetKeyCallback(glfw->window, keyCallback);
 	return true;
     }
@@ -43,7 +46,7 @@
 
     void errorCallback(int errorCode, const char *description)
     {
-	logMessage(LOG_ERROR, "GLFW Error [%d]: %s\n", errorCode, description);
+	logMessage(POP_ERROR, "GLFW Error [%d]: %s\n", errorCode, description);
     }
 #endif
     

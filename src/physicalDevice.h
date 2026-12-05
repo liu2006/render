@@ -1,5 +1,5 @@
-#ifndef M_PHYSICAL_DEVICE_H_
-#define M_PHYSICAL_DEVICE_H_
+#ifndef L_PHYSICAL_DEVICE_H_
+#define L_PHYSICAL_DEVICE_H_
 
 #if defined(PHYSICAL_DEVICE_IMPLEMENTATION)
     typedef struct Node {
@@ -41,14 +41,14 @@
 	physicalDevice->extensions = malloc(sizeof(*physicalDevice->extensions) * physicalDevice->extensionCount);
 	if (!physicalDevice->extensions) {
 	    vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
-	    logMessage(LOG_ERROR, "Failed to malloc memory\n");
+	    logMessage(POP_ERROR, "Failed to malloc memory\n");
 	    goto clean;
 	}
 	for (size_t i = 0; i < physicalDevice->extensionCount; ++i) {
 	    physicalDevice->extensions[i] = strdup(requiredExtensions[i]);
 	    if (!physicalDevice->extensions[i]) {
 		vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
-		logMessage(LOG_ERROR, "Failed to malloc memory\n");
+		logMessage(POP_ERROR, "Failed to malloc memory\n");
 		goto clean;
 	    }
 	}
@@ -57,20 +57,20 @@
 	vulkan->result = vkEnumeratePhysicalDevices(vulkan->instance, &physicalDeviceCount, NULL);
 	if (vulkan->result != VK_SUCCESS || physicalDeviceCount == 0) {
 	    if (vulkan->result == VK_SUCCESS) vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
-	    logMessage(LOG_ERROR, "Physical Device not found\n");
+	    logMessage(POP_ERROR, "Physical Device not found\n");
 	    goto clean;
 	}
 	
 	physicalDevices = malloc(sizeof(*physicalDevices) * physicalDeviceCount);
 	if (!physicalDevices) {
 	    vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
-	    logMessage(LOG_ERROR, "Failed to malloc memory\n");
+	    logMessage(POP_ERROR, "Failed to malloc memory\n");
 	    goto clean;
 	}
 	vulkan->result = vkEnumeratePhysicalDevices(vulkan->instance, &physicalDeviceCount, physicalDevices);
 	if (vulkan->result != VK_SUCCESS || physicalDeviceCount == 0) {
 	    if (vulkan->result == VK_SUCCESS) vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
-	    logMessage(LOG_ERROR, "Physical Device not found\n");
+	    logMessage(POP_ERROR, "Physical Device not found\n");
 	    goto clean;
 	}
 	
@@ -78,7 +78,7 @@
 	bool found = false;
 	for (uint32_t i = 0; i < physicalDeviceCount; ++i) {
 	    vkGetPhysicalDeviceProperties(physicalDevices[i], &physicalDeviceProperties);
-	    logMessage(LOG_INFO, "Available GPU: [%s]\n", physicalDeviceProperties.deviceName);
+	    logMessage(POP_INFO, "Available GPU: [%s]\n", physicalDeviceProperties.deviceName);
 	    if (!found && physicalDeviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) {
 		vulkan->physicalDevice = physicalDevices[i];
 		found = true;
@@ -88,7 +88,7 @@
 	    vulkan->physicalDevice = physicalDevices[0];
 	}
 	vkGetPhysicalDeviceProperties(vulkan->physicalDevice, &physicalDeviceProperties);
-	logMessage(LOG_INFO, "Selected GPU: [%s]\n", physicalDeviceProperties.deviceName);
+	logMessage(POP_INFO, "Selected GPU: [%s]\n", physicalDeviceProperties.deviceName);
 
 	QueueTask queueTask = {
 	    .vulkan = vulkan,
@@ -100,7 +100,7 @@
 
 	if (pthread_create(&queueThread, NULL, findQueueFamily, &queueTask) != 0) {
 	    vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
-	    logMessage(LOG_ERROR, "Failed to create queue thread\n");
+	    logMessage(POP_ERROR, "Failed to create queue thread\n");
 	    goto clean;
 	}
 	threadCreated = true;
@@ -123,24 +123,24 @@
 		break;
 	    }
 	}
-	logMessage(LOG_INFO, "Selected MSAA [x%u] samples\n", physicalDevice->msaaSamples);
+	logMessage(POP_INFO, "Selected MSAA [x%u] samples\n", physicalDevice->msaaSamples);
 	
 	uint32_t extensionPropertyCount;
 	VkExtensionProperties *extensionProperties = NULL;
 	vulkan->result = vkEnumerateDeviceExtensionProperties(vulkan->physicalDevice, NULL, &extensionPropertyCount, NULL);
 	if (vulkan->result != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to enumerate device extension properties [%d]\n", vulkan->result);
+	    logMessage(POP_ERROR, "Failed to enumerate device extension properties [%d]\n", vulkan->result);
 	    goto clean;
 	}
 	extensionProperties = malloc(sizeof(*extensionProperties) * extensionPropertyCount);
 	if (!extensionProperties) {
 	    vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
-	    logMessage(LOG_ERROR, "Failed to malloc memory\n");
+	    logMessage(POP_ERROR, "Failed to malloc memory\n");
 	    goto clean;
 	}
 	vulkan->result = vkEnumerateDeviceExtensionProperties(vulkan->physicalDevice, NULL, &extensionPropertyCount, extensionProperties);
 	if (vulkan->result != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to enumerate device extension properties [%d]\n", vulkan->result);
+	    logMessage(POP_ERROR, "Failed to enumerate device extension properties [%d]\n", vulkan->result);
 	    goto clean;
 	}
 	// * =====================================================================
@@ -153,7 +153,7 @@
 	    Node *tempHash = malloc(sizeof(*tempHash));
 	    if (!tempHash) {
 		vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
-		logMessage(LOG_ERROR, "Failed to malloc memory\n");
+		logMessage(POP_ERROR, "Failed to malloc memory\n");
 		goto clean;
 	    }
 	    tempHash->key = hash(extensionProperties[i].extensionName);
@@ -183,7 +183,7 @@
 	/* FILE *file = fopen("extensions.txt", "w"); */
 	/* if (!file) { */
 	/*     vulkan->result = VK_ERROR_UNKNOWN; */
-	/*     logMessage(LOG_ERROR, "Failed to open file\n"); */
+	/*     logMessage(ERROR, "Failed to open file\n"); */
 	/*     goto clean; */
 	/* } */
 	/* for (size_t i = 0; i < 26; ++i) { */
@@ -203,13 +203,13 @@
 	    for (Node *current = hashTables[index].items; current != NULL && current->key <= key; current = current->next) {
 		if (key == current->key && strcmp(requiredExtensions[i], current->value) == 0) {
 		    found = true;
-		    logMessage(LOG_INFO, "Enabled device extension: [%s]\n", current->value);
+		    logMessage(POP_INFO, "Enabled device extension: [%s]\n", current->value);
 		    break;
 		}
 	    }
 	    if (!found) {
 		vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
-		logMessage(LOG_ERROR, "Required device extension not supported: [%s]\n", requiredExtensions[i]);
+		logMessage(POP_ERROR, "Required device extension not supported: [%s]\n", requiredExtensions[i]);
 		goto clean;
 	    }
 
@@ -225,14 +225,14 @@
 	/*     bool found = false; */
 	/*     for (uint32_t j = 0; j < extensionPropertyCount; ++j) { */
 	/* 	if (strcmp(extensionProperties[j].extensionName, requiredExtensions[i]) == 0) { */
-	/* 	    logMessage(LOG_INFO, "Enabled Device extension: [%s]\n", requiredExtensions[i]); */
+	/* 	    logMessage(INFO, "Enabled Device extension: [%s]\n", requiredExtensions[i]); */
 	/* 	    found = true; */
 	/* 	    break; */
 	/* 	} */
 	/*     } */
 	/*     if (!found) { */
 	/* 	vulkan->result = VK_ERROR_INITIALIZATION_FAILED; */
-	/* 	logMessage(LOG_ERROR, "Required physical device extension not supported: [%s]\n", requiredExtensions[i]); */
+	/* 	logMessage(ERROR, "Required physical device extension not supported: [%s]\n", requiredExtensions[i]); */
 	/* 	goto clean; */
 	/*     } */
 	/* } */
@@ -242,13 +242,13 @@
 	
 	if ((pthread_join(queueThread, NULL)) != 0) {
 	    vulkan->result = VK_ERROR_INITIALIZATION_FAILED; 
-	    logMessage(LOG_ERROR, "Failed to join queue thread\n");
+	    logMessage(POP_ERROR, "Failed to join queue thread\n");
 	    goto clean;
 	}
 	joined = true;
 	if (queueTask.result != VK_SUCCESS) {
 	    vulkan->result = queueTask.result;
-	    logMessage(LOG_ERROR, "Graphics queue not supported [%d]\n", vulkan->result);
+	    logMessage(POP_ERROR, "Graphics queue not supported [%d]\n", vulkan->result);
 	    goto clean;
 	}
 	vulkan->result = VK_SUCCESS;
@@ -281,7 +281,7 @@
 	queueFamilyProperties = malloc(sizeof(*queueFamilyProperties) * queueFamilyPropertyCount);
 	if (!queueFamilyProperties) {
 	    threadResult = VK_ERROR_OUT_OF_HOST_MEMORY;
-	    logMessage(LOG_ERROR, "Failed to malloc memory\n");
+	    logMessage(POP_ERROR, "Failed to malloc memory\n");
 	    goto clean;
 	}
 	vkGetPhysicalDeviceQueueFamilyProperties(vulkan->physicalDevice, &queueFamilyPropertyCount, queueFamilyProperties);
@@ -295,7 +295,7 @@
 	}
 	if (!supportGraphics) {
 	    threadResult = VK_ERROR_INITIALIZATION_FAILED;
-	    logMessage(LOG_ERROR, "Graphics queue not supported\n");
+	    logMessage(POP_ERROR, "Graphics queue not supported\n");
 	    goto clean;
 	}
  clean:

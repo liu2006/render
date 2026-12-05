@@ -1,5 +1,5 @@
-#ifndef M_SWAP_CHAIN_H_
-#define M_SWAP_CHAIN_H_
+#ifndef L_SWAP_CHAIN_H_
+#define L_SWAP_CHAIN_H_
 
 #if defined(SWAP_CHAIN_IMPLEMENTATION)
     typedef struct SurfaceTask {
@@ -18,7 +18,7 @@
 
 	vulkan->result = glfwCreateWindowSurface(vulkan->instance, glfw->window, NULL, &vulkan->surface);
 	if (vulkan->result != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to create window surface [%d]\n", vulkan->result);
+	    logMessage(POP_ERROR, "Failed to create window surface [%d]\n", vulkan->result);
 	    goto clean;
 	}
 	
@@ -31,7 +31,7 @@
 	bool joined = false;
 
 	if ((pthread_create(&surfaceThread, NULL, pickSurfaceProperties, &surfaceTask) != 0)) {
-	    logMessage(LOG_ERROR, "Failed to create surface thread\n");
+	    logMessage(POP_ERROR, "Failed to create surface thread\n");
 	    goto clean;
 	}
 	threadCreated = true;
@@ -40,7 +40,7 @@
 							     vulkan->surface, 
 							     &surfaceCapabilities);
 	if (vulkan->result != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to get surface capabilities [%d]\n", vulkan->result);
+	    logMessage(POP_ERROR, "Failed to get surface capabilities [%d]\n", vulkan->result);
 	    goto clean;
 	} 
 
@@ -56,14 +56,14 @@
 	    swapChain->imageCount = surfaceCapabilities.minImageCount;
 	}
 	if ((pthread_join(surfaceThread, NULL)) != 0) {
-	    logMessage(LOG_ERROR, "Failed to join surface thread\n");
+	    logMessage(POP_ERROR, "Failed to join surface thread\n");
 	    goto clean;
 	}
 	joined = true;
 	
 	if (surfaceTask.result != VK_SUCCESS) {
 	    vulkan->result = surfaceTask.result;
-	    logMessage(LOG_ERROR, "Failed to pick surface properties [%d]\n", vulkan->result);
+	    logMessage(POP_ERROR, "Failed to pick surface properties [%d]\n", vulkan->result);
 	    goto clean;
 	}
 	const VkSwapchainCreateInfoKHR swapChainInfo = {
@@ -88,15 +88,15 @@
 	};
 	vulkan->result = vkCreateSwapchainKHR(vulkan->device, &swapChainInfo, NULL, &vulkan->swapChain);
 	if (vulkan->result != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to create swap chain [%d]\n", vulkan->result);
+	    logMessage(POP_ERROR, "Failed to create swap chain [%d]\n", vulkan->result);
 	    goto clean;
 	}     
-	logMessage(LOG_INFO, "Swap chain created\n", vulkan->result);
+	logMessage(POP_INFO, "Swap chain created\n", vulkan->result);
 
 	vulkan->images = malloc(sizeof(*vulkan->images) * swapChain->imageCount);
 	vulkan->result = vkGetSwapchainImagesKHR(vulkan->device, vulkan->swapChain, &swapChain->imageCount, vulkan->images);
 	if (vulkan->result != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to get swap chain images [%d]\n", vulkan->result);
+	    logMessage(POP_ERROR, "Failed to get swap chain images [%d]\n", vulkan->result);
 	    goto clean;
 	}     
 	VkImageViewCreateInfo imageViewInfo = { 
@@ -123,14 +123,14 @@
 	vulkan->imageViews = malloc(sizeof(*vulkan->imageViews) * swapChain->imageCount);
 	if (!vulkan->imageViews) {
 	    vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
-	    logMessage(LOG_ERROR, "Failed to malloc memory\n");
+	    logMessage(POP_ERROR, "Failed to malloc memory\n");
 	    goto clean;
 	}
 	for (uint32_t i = 0; i < swapChain->imageCount; ++i) {
 	    imageViewInfo.image = vulkan->images[i]; 
 	    vulkan->result = vkCreateImageView(vulkan->device, &imageViewInfo, NULL, &vulkan->imageViews[i]);
 	    if (vulkan->result != VK_SUCCESS) {
-		logMessage(LOG_ERROR, "Failed to create image view [%d]\n", vulkan->result); 
+		logMessage(POP_ERROR, "Failed to create image view [%d]\n", vulkan->result); 
 		goto clean;
 	    }
 	}
@@ -158,7 +158,7 @@
     
 	vulkan->result = vkCreateImage(vulkan->device, &msaaImageInfo, NULL, &vulkan->msaaImage);
 	if (vulkan->result != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to create msaa image [%d]\n", vulkan->result);
+	    logMessage(POP_ERROR, "Failed to create msaa image [%d]\n", vulkan->result);
 	    goto clean;
 	}
 
@@ -177,7 +177,7 @@
 	}
 	if (memoryTypeIndex == UINT32_MAX) {
 	    vulkan->result = VK_ERROR_FEATURE_NOT_PRESENT;
-	    logMessage(LOG_ERROR, "Failed to find a suitable memory type");
+	    logMessage(POP_ERROR, "Failed to find a suitable memory type");
 	    goto clean;
 	}
 	const VkMemoryAllocateInfo allocateInfo = {
@@ -188,12 +188,12 @@
 	};    
 	vulkan->result = vkAllocateMemory(vulkan->device, &allocateInfo, NULL, &vulkan->msaaImageMemory);
 	if (vulkan->result != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to allocate memory for MSAA image [%d]\n", vulkan->result);
+	    logMessage(POP_ERROR, "Failed to allocate memory for MSAA image [%d]\n", vulkan->result);
 	    goto clean;
 	}
 	vulkan->result = vkBindImageMemory(vulkan->device, vulkan->msaaImage, vulkan->msaaImageMemory, 0);
 	if (vulkan->result != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to bind memory for MSAA image [%d]\n", vulkan->result);
+	    logMessage(POP_ERROR, "Failed to bind memory for MSAA image [%d]\n", vulkan->result);
 	    goto clean;
 	}
 	const VkImageViewCreateInfo msaaImageViewInfo = {
@@ -219,7 +219,7 @@
 	};
 	vulkan->result = vkCreateImageView(vulkan->device, &msaaImageViewInfo, NULL, &vulkan->msaaImageView);
 	if (vulkan->result != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to create image view for MSAA [%d]", vulkan->result);
+	    logMessage(POP_ERROR, "Failed to create image view for MSAA [%d]", vulkan->result);
 	    goto clean;
 	}
 	vulkan->result = VK_SUCCESS;
@@ -239,20 +239,20 @@
 	threadResult = vkGetPhysicalDeviceSurfaceFormatsKHR(vulkan->physicalDevice, 
 							vulkan->surface, &swapChain->formatCount, NULL);
 	if (threadResult != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to get surface formats [%d]\n", threadResult);
+	    logMessage(POP_ERROR, "Failed to get surface formats [%d]\n", threadResult);
 	    goto clean;
 	} 
 	swapChain->formats = malloc(sizeof(*swapChain->formats) * swapChain->formatCount);
 	if (!swapChain->formats) {
 	    threadResult = VK_ERROR_OUT_OF_HOST_MEMORY;
-	    logMessage(LOG_ERROR, "Failed to malloc memory\n");
+	    logMessage(POP_ERROR, "Failed to malloc memory\n");
 	    goto clean;
 	}
 	threadResult = vkGetPhysicalDeviceSurfaceFormatsKHR(vulkan->physicalDevice, 
 							vulkan->surface, &swapChain->formatCount, 
 							swapChain->formats);
 	if (threadResult != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to get surface formats [%d]\n", threadResult);
+	    logMessage(POP_ERROR, "Failed to get surface formats [%d]\n", threadResult);
 	    goto clean;
 	}
 	for (uint32_t i = 0; i < swapChain->formatCount; ++i) {
@@ -267,13 +267,13 @@
 							     &swapChain->presentModeCount,
 							     NULL);
 	if (threadResult != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to get surface present modes [%d]\n", threadResult);
+	    logMessage(POP_ERROR, "Failed to get surface present modes [%d]\n", threadResult);
 	    goto clean;
 	}     
 	swapChain->presentModes = malloc(sizeof(*swapChain->presentModes) * swapChain->presentModeCount);
 	if (!swapChain->presentModes) {
 	    threadResult = VK_ERROR_OUT_OF_HOST_MEMORY;
-	    logMessage(LOG_ERROR, "Failed to malloc memory\n");
+	    logMessage(POP_ERROR, "Failed to malloc memory\n");
 	    goto clean;
 	}
 	threadResult = vkGetPhysicalDeviceSurfacePresentModesKHR(vulkan->physicalDevice, 
@@ -281,7 +281,7 @@
 							     &swapChain->presentModeCount,
 							     swapChain->presentModes);
 	if (threadResult != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to get surface present modes [%d]\n", threadResult);
+	    logMessage(POP_ERROR, "Failed to get surface present modes [%d]\n", threadResult);
 	    goto clean;
 	}     
 	for (uint32_t i = 0; i < swapChain->presentModeCount; ++i) {

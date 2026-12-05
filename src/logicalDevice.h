@@ -1,5 +1,5 @@
-#ifndef M_LOGICAL_DEVICE_H_
-#define M_LOGICAL_DEVICE_H_
+#ifndef L_LOGICAL_DEVICE_H_
+#define L_LOGICAL_DEVICE_H_
 
 #if defined(LOGICAL_DEVICE_IMPLEMENTATION)
     int createLogicalDevice(Context *context)
@@ -53,12 +53,12 @@
     
 	vulkan->result = vkCreateDevice(vulkan->physicalDevice, &deviceInfo, NULL, &vulkan->device);
 	if (vulkan->result != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to create logical device [%]\n", vulkan->result);
+	    logMessage(POP_ERROR, "Failed to create logical device [%]\n", vulkan->result);
 	    goto clean;
 	}
 	vkGetDeviceQueue(vulkan->device, physicalDevice->graphicsIndex, 0, &vulkan->graphicsQueue);
 	vulkan->result = VK_SUCCESS;
-	logMessage(LOG_INFO, "Logical device created\n");
+	logMessage(POP_INFO, "Logical device created\n");
  clean:
 	return vulkan->result;
     }

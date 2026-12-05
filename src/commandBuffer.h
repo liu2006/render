@@ -1,5 +1,5 @@
-#ifndef M_COMMAND_BUFFER_H_
-#define M_COMMAND_BUFFER_H_
+#ifndef L_COMMAND_BUFFER_H_
+#define L_COMMAND_BUFFER_H_
 
 #if defined(COMMAND_BUFFER_IMPLEMENTATION)
     int recordCommandBuffer(Context *context)
@@ -14,7 +14,7 @@
 	};
 	vulkan->result = vkAllocateCommandBuffers(vulkan->device, &allocateInfo, &vulkan->commandBuffer);
 	if (vulkan->result != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to allocate command buffers [%d]\n", vulkan->result);
+	    logMessage(POP_ERROR, "Failed to allocate command buffers [%d]\n", vulkan->result);
 	    goto clean;
 	}
 	const VkCommandBufferBeginInfo beginInfo = {
@@ -25,7 +25,7 @@
 	};
 	vulkan->result = vkBeginCommandBuffer(vulkan->commandBuffer, &beginInfo);
 	if (vulkan->result != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to begin command buffer [%d]\n", vulkan->result);
+	    logMessage(POP_ERROR, "Failed to begin command buffer [%d]\n", vulkan->result);
 	    goto clean;
 	}
 	vulkan->result = VK_SUCCESS;

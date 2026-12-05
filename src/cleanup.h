@@ -1,5 +1,5 @@
-#ifndef M_CLEANUP_H_
-#define M_CLEANUP_H_
+#ifndef L_CLEANUP_H_
+#define L_CLEANUP_H_
 
 #if defined(CLEANUP_IMPLEMENTATION)
     void cleanup(Context *context) {
@@ -8,7 +8,7 @@
 	SwapChain *swapChain = context->swapChain;
 
 	if (vkDeviceWaitIdle(vulkan->device) != VK_SUCCESS) {
-	    logMessage(LOG_ERROR, "Failed to wait for device idle");
+	    logMessage(POP_ERROR, "Failed to wait for device idle");
 	}
 	
 	vkDestroyPipeline(vulkan->device, vulkan->graphicsPipeline, NULL);

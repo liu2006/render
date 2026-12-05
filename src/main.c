@@ -13,10 +13,10 @@
 
 #include "common.h"
 
-int main(int argc, const char **argv)
+int main(int argc, char **argv)
 {
     if (argc < 2) {
-        logMessage(LOG_ERROR, "Usage: %s <shader-file>\n", argv[0]);
+        logMessage(POP_ERROR, "Usage: %s <shader-file>\n", argv[0]);
         return 1;
     }
     Glfw glfw = {0};
@@ -41,7 +41,7 @@ int main(int argc, const char **argv)
 	glfwPollEvents();
 
 	clock_gettime(CLOCK_MONOTONIC, &currentTime);
-	double elapsed = currentTime.tv_sec - startTime.tv_sec + (currentTime.tv_nsec - startTime.tv_nsec) * 1e-9;
+	float elapsed = currentTime.tv_sec - startTime.tv_sec + (currentTime.tv_nsec - startTime.tv_nsec) * 1e-9;
 	printf("\rRun Time: %.1fs", elapsed);
 	fflush(stdout);
     }
