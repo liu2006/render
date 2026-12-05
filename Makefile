@@ -5,10 +5,10 @@ LDFLAGS = -Lvendor/vulkan/x86_64/lib/VulkanLoader/lib -Lvendor/glfw/lib64
 LDLIBS = -lglfw3 -lvulkan -lm
 
 SRC = $(wildcard src/*.c)
-TARGET = render
 BUILD_DIR = build
+TARGET = $(BUILD_DIR)/render
 
-$(BUILD_DIR)/$(TARGET) : $(SRC) | $(BUILD_DIR)
+$(TARGET) : $(SRC) | $(BUILD_DIR)
 	$(CC) -o $@ $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) $^ $(LDLIBS)
 
 $(BUILD_DIR):
