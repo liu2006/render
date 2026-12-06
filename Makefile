@@ -1,20 +1,22 @@
-CC = cc
-CFLAGS = -Wall -Wextra -g -O0 
-CPPFLAGS = -Iinclude -Isrc -Ivendor/glfw/include -Ivendor/vulkan/x86_64/include
-LDFLAGS = -Lvendor/vulkan/x86_64/lib/VulkanLoader/lib -Lvendor/glfw/lib64
-LDLIBS = -lglfw3 -lvulkan -lm
+CC := cc
+CFLAGS := -Wall -Wextra -g -O0 
+CPPFLAGS := -Iinclude -Isrc -Ivendor/glfw/include -Ivendor/vulkan/x86_64/include
+LDFLAGS := -Lvendor/vulkan/x86_64/lib/VulkanLoader/lib -Lvendor/glfw/lib64
+LDLIBS := -lglfw -lvulkan -lm
 
-SRC = $(wildcard src/*.c)
-BUILD_DIR = build
-TARGET = $(BUILD_DIR)/render
+BUILDDIR := build
+BINDIR := $(BUILDDIR)/bin
+SRC := $(wildcard src/*.c)
+TARGET := $(BINDIR)/render
 
-$(TARGET) : $(SRC) | $(BUILD_DIR)
+$(TARGET) : $(SRC) | $(BINDIR)
 	$(CC) -o $@ $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) $^ $(LDLIBS)
 
-$(BUILD_DIR):
+$(BINDIR):
 	mkdir -p $@
 
-.PHONY: clean
+.PHONY: clean run
+
 clean:
-	rm -rf $(BUILD_DIR)
+	rm -r $(BUILDDIR)
 

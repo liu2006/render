@@ -1,5 +1,7 @@
 #ifndef STRTOOLS_H_
 
+#include <sqlite3.h>
+#include <time.h>
 #include <unistd.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -38,6 +40,11 @@ typedef struct HashTable {
     size_t capacity;
 } HashTable;
 
+typedef struct Sqlite {
+    sqlite3 *db;
+    int result;
+} Sqlite;
+
 void logMessageImpl(LogLevel level, const char *file, int line, const char *format, ...);
 bool stringFormat(const char *inputPath, const char *outputPath);
 bool stringAppend(StringArray *strings, char *string);
@@ -47,6 +54,7 @@ uint32_t hash(const char *value);
 bool hashTableInsert(HashTable *table, Node *newNode);
 bool hashTableDump(const char *inputPath, HashTable *table);
 void hashTableDestory(HashTable *table);
+int sqliteCreate(Sqlite *sqlite, HashTable *table);
 
 #define logMessage(level, ...)\
 logMessageImpl(level, __FILE__, __LINE__, __VA_ARGS__);
@@ -60,7 +68,7 @@ logMessageImpl(level, __FILE__, __LINE__, __VA_ARGS__);
 	}
 	const char *const LevelName[] = {
 	    [POP_INFO] = "INFO", 
-	    [POP_ERROR] = "POP_ERROR"
+	    [POP_ERROR] = "ERROR"
 	};
 	FILE *stream = NULL;
     
@@ -114,15 +122,19 @@ logMessageImpl(level, __FILE__, __LINE__, __VA_ARGS__);
 	}
 	result = true;
  clean:
-	fclose(inputFile);
-	fclose(outputFile);
+	if (outputFile)
+	    fclose(outputFile);
+	
+	if (inputFile)
+	    fclose(inputFile);
+	
 	return result;
     }
 
     bool stringAppend(StringArray *strings, char *string)
     {
 	if (strings->count >= strings->capacity) {
-	    size_t newCapacity = strings->capacity ? strings->capacity * 2 : 256;
+	    size_t newCapacity = strings->capacity ? strings->capacity * 2 : 1024;
 	    char **newMem = realloc(strings->items, sizeof(*strings->items) * newCapacity);
 	    if (!newMem) {
 		logMessage(POP_ERROR, "Failed to realloc memory\n");
@@ -145,7 +157,7 @@ logMessageImpl(level, __FILE__, __LINE__, __VA_ARGS__);
     bool charAppend(CharBuffer *buffer, char ch)
     {
 	if (buffer->count >= buffer->capacity) {
-	    size_t newCapacity = buffer->capacity ? buffer->capacity * 2 : 256;
+	    size_t newCapacity = buffer->capacity ? buffer->capacity * 2 : 1024;
 	    char *temp = realloc(buffer->items, sizeof(*buffer->items) * newCapacity);
 	    if (!temp) {
 		logMessage(POP_ERROR, "Failed to realloc memory\n");
@@ -268,6 +280,71 @@ logMessageImpl(level, __FILE__, __LINE__, __VA_ARGS__);
 	    }
 	}
 	free(table->buckets);
+    }
+
+    int sqliteCreate(Sqlite *sqlite, HashTable *table)
+    {
+	sqlite3_stmt *stmt = NULL;
+	
+	sqlite->result = sqlite3_open("token.db", &sqlite->db);
+	if (sqlite->result != SQLITE_OK) {
+	    logMessage(POP_ERROR, "Failed to open database: %s\n", sqlite3_errmsg(sqlite->db));
+	    goto clean;
+	}
+	const char *sql =
+	    "CREATE TABLE IF NOT EXISTS token ("
+		"id INTEGER PRIMARY KEY, "
+		"key INTEGER, "
+		"value TEXT)";
+    
+	sqlite->result = sqlite3_exec(sqlite->db, sql, NULL, NULL, NULL);
+	if (sqlite->result != SQLITE_OK) {
+	    logMessage(POP_ERROR, "Failed to execute SQL: %s\n", sqlite3_errmsg(sqlite->db));
+	    goto clean;
+	}
+	sql = "INSERT INTO token (key, value) VALUES (?, ?);";
+    
+	sqlite->result = sqlite3_prepare_v2(sqlite->db, sql, -1, &stmt, NULL);
+	if (sqlite->result != SQLITE_OK) {
+	    logMessage(POP_ERROR, "Failed to prepare: %s\n", sqlite3_errmsg(sqlite->db));
+	    goto clean;
+	}
+    
+	for (size_t i = 0; i < table->capacity; ++i) {
+	    logMessage(POP_INFO, "Bucket: %zu\n", i);
+	    for (Node *current = table->buckets[i]; current != NULL; current = current->next) {
+		sqlite->result = sqlite3_bind_int64(stmt, 1, (sqlite3_int64)current->key);
+		if (sqlite->result != SQLITE_OK) {
+		    logMessage(POP_ERROR, "Failed to bind: %s\n", sqlite3_errmsg(sqlite->db));
+		    goto clean;
+		}
+	    
+		sqlite->result = sqlite3_bind_text(stmt, 2, current->value, -1, SQLITE_TRANSIENT);
+		if (sqlite->result != SQLITE_OK) {
+		    logMessage(POP_ERROR, "Failed to bind: %s\n", sqlite3_errmsg(sqlite->db));
+		    goto clean;
+		}
+
+		sqlite->result = sqlite3_step(stmt);
+		if (sqlite->result != SQLITE_DONE) {
+		    logMessage(POP_ERROR, "Failed to step: %s\n", sqlite3_errmsg(sqlite->db));
+		    goto clean;
+		}
+
+		sqlite->result = sqlite3_reset(stmt);
+		if (sqlite->result != SQLITE_OK) {
+		    logMessage(POP_ERROR, "Failed to reset: %s\n", sqlite3_errmsg(sqlite->db));
+		    goto clean;
+		}
+	    }
+	}
+
+	sqlite->result = SQLITE_OK;
+
+ clean:
+	sqlite3_finalize(stmt);
+	sqlite3_close(sqlite->db);
+	return sqlite->result;
     }
 #endif
     

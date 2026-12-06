@@ -1,17 +1,23 @@
-CC = cc
-CFLAGS = -Wall -Wextra -g -O0
-CPPFLAGS = -Iinclude
+CC := cc
+CFLAGS := -Wall -Wextra -Wpedantic -ggdb3 -O0
+CPPFLAGS := -Iinclude
+LDLIBS := -lsqlite3
 
-BUILD_DIR = build
-SRC = $(wildcard src/*.c)
-TARGET = hash
+BUILDDIR := build
+BINDIR := $(BUILDDIR)/bin
+SRC := $(wildcard src/*.c)
+TARGET = $(BINDIR)/hash
 
-$(BUILD_DIR)/$(TARGET) : $(SRC) | $(BUILD_DIR) 
-	$(CC) -o $@ $(CFLAGS) $(CPPFLAGS) $^ 
+$(TARGET) : $(SRC) | $(BINDIR) 
+	$(CC) -o $@ $(CFLAGS) $(CPPFLAGS) $^ $(LDLIBS)
 
-$(BUILD_DIR) :
+$(BINDIR) :
 	mkdir -p $@
 
-.PHONY : clean
+.PHONY : clean run
+
 clean:
-	rm -r $(BUILD_DIR)
+	rm -rf $(BINDIR)
+
+run: $(TARGET)
+	./$(TARGET)

@@ -2,27 +2,6 @@
 #define L_PHYSICAL_DEVICE_H_
 
 #if defined(PHYSICAL_DEVICE_IMPLEMENTATION)
-    typedef struct Node {
-	uint32_t key;
-	const char *value;
-	struct Node *next;
-    } Node;
-
-    typedef struct HashTable {
-	Node *items;
-	size_t count;
-	size_t capacity;
-    } HashTable;
-
-    uint32_t hash(const char *value) {
-	uint32_t key = 2166136261u;
-	for (size_t i = 0, length = strlen(value); i < length; ++i) {
-	    key ^= (unsigned char)value[i];
-            key *= 16777619u;
-	}
-	return key;
-    }
-
     typedef struct QueueTask {
 	VkResult result;
 	Vulkan *vulkan;
@@ -144,101 +123,23 @@
 	    goto clean;
 	}
 	// * =====================================================================
-
-	struct timespec startTime;
-	clock_gettime(CLOCK_MONOTONIC, &startTime);
-	HashTable hashTables[26] = {0};
 	
-	for (size_t i = 0; i < extensionPropertyCount; ++i) {
-	    Node *tempHash = malloc(sizeof(*tempHash));
-	    if (!tempHash) {
-		vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
-		logMessage(POP_ERROR, "Failed to malloc memory\n");
-		goto clean;
-	    }
-	    tempHash->key = hash(extensionProperties[i].extensionName);
-	    tempHash->value = extensionProperties[i].extensionName;
-	    tempHash->next = NULL;
-	    uint32_t index = tempHash->key % 26;
-
-	    if (hashTables[index].items == NULL) {
-		hashTables[index].items = tempHash;
-	    } else if (tempHash->key < hashTables[index].items->key) {
-		tempHash->next = hashTables[index].items;
-		hashTables[index].items = tempHash;
-	    } else {
-		for (Node *current = hashTables[index].items; current != NULL; current = current->next) {
-		    if (current->next == NULL) {
-			current->next = tempHash;
-			break;
-		    }
-		    if (tempHash->key < current->next->key) {
-			tempHash->next = current->next;
-			current->next = tempHash;
-			break;
-		    }
-		}
-	    }
-	}
-	/* FILE *file = fopen("extensions.txt", "w"); */
-	/* if (!file) { */
-	/*     vulkan->result = VK_ERROR_UNKNOWN; */
-	/*     logMessage(ERROR, "Failed to open file\n"); */
-	/*     goto clean; */
-	/* } */
-	/* for (size_t i = 0; i < 26; ++i) { */
-	/*     if (hashTables[i].items == NULL) */
-	/* 	continue; */
-	/*     fprintf(file, "Bucket %c:\n", hashTables[i].items->key % 26 + 'A'); */
-	/*     for (Node *current = hashTables[i].items; current != NULL; current = current->next) { */
-	/* 	fprintf(file, "%#.8x -> %s\n", current->key, current->value); */
-	/*     } */
-	/*     fputc('\n', file); */
-	/* } */
-	
+	// * =====================================================================
 	for (size_t i = 0; i < physicalDevice->extensionCount; ++i) {
-	    uint32_t key = hash(requiredExtensions[i]);
-	    size_t index = key % 26;
 	    bool found = false;
-	    for (Node *current = hashTables[index].items; current != NULL && current->key <= key; current = current->next) {
-		if (key == current->key && strcmp(requiredExtensions[i], current->value) == 0) {
+	    for (uint32_t j = 0; j < extensionPropertyCount; ++j) {
+		if (strcmp(extensionProperties[j].extensionName, requiredExtensions[i]) == 0) {
+		    logMessage(POP_INFO, "Enabled Device extension: [%s]\n", requiredExtensions[i]);
 		    found = true;
-		    logMessage(POP_INFO, "Enabled device extension: [%s]\n", current->value);
 		    break;
 		}
 	    }
 	    if (!found) {
 		vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
-		logMessage(POP_ERROR, "Required device extension not supported: [%s]\n", requiredExtensions[i]);
+		logMessage(POP_ERROR, "Required physical device extension not supported: [%s]\n", requiredExtensions[i]);
 		goto clean;
 	    }
-
 	}
-	struct timespec currentTime;
-	clock_gettime(CLOCK_MONOTONIC, &currentTime);
-	double elapsed = currentTime.tv_sec - startTime.tv_sec + (currentTime.tv_nsec - startTime.tv_nsec) * 1e-9;
-	printf("run time: %f\n", elapsed);
-	// * =====================================================================
-	/* struct timespec startTime, currentTime; */
-	/* clock_gettime(CLOCK_MONOTONIC, &startTime); */
-	/* for (size_t i = 0; i < physicalDevice->extensionCount; ++i) { */
-	/*     bool found = false; */
-	/*     for (uint32_t j = 0; j < extensionPropertyCount; ++j) { */
-	/* 	if (strcmp(extensionProperties[j].extensionName, requiredExtensions[i]) == 0) { */
-	/* 	    logMessage(INFO, "Enabled Device extension: [%s]\n", requiredExtensions[i]); */
-	/* 	    found = true; */
-	/* 	    break; */
-	/* 	} */
-	/*     } */
-	/*     if (!found) { */
-	/* 	vulkan->result = VK_ERROR_INITIALIZATION_FAILED; */
-	/* 	logMessage(ERROR, "Required physical device extension not supported: [%s]\n", requiredExtensions[i]); */
-	/* 	goto clean; */
-	/*     } */
-	/* } */
-	/* clock_gettime(CLOCK_MONOTONIC, &currentTime); */
-	/* double elapsed = currentTime.tv_sec - startTime.tv_sec + (currentTime.tv_nsec - startTime.tv_nsec) * 1e-9f; */
-	/* printf("run time: %.12f\n", elapsed); */
 	
 	if ((pthread_join(queueThread, NULL)) != 0) {
 	    vulkan->result = VK_ERROR_INITIALIZATION_FAILED; 
