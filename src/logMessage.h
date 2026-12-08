@@ -14,7 +14,7 @@
 	    [POP_ERROR] = "POP_ERROR"
 	};
     
-	FILE *stream = NULL;
+	FILE *stream = nullptr;
     
 	if (level == POP_ERROR) {
 	    stream = stderr;

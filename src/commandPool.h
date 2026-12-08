@@ -9,11 +9,11 @@
 	
 	const VkCommandPoolCreateInfo commandPoolInfo = {
 	    .sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT,
 	    .queueFamilyIndex = physicalDevice->graphicsIndex
 	};
-	vulkan->result = vkCreateCommandPool(vulkan->device, &commandPoolInfo, NULL, &vulkan->commandPool);
+	vulkan->result = vkCreateCommandPool(vulkan->device, &commandPoolInfo, nullptr, &vulkan->commandPool);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to create command pool [%d]\n", vulkan->result);
 	    goto clean;

@@ -32,8 +32,8 @@
 	    }
 	}
 	uint32_t physicalDeviceCount;
-	VkPhysicalDevice *physicalDevices = NULL;    
-	vulkan->result = vkEnumeratePhysicalDevices(vulkan->instance, &physicalDeviceCount, NULL);
+	VkPhysicalDevice *physicalDevices = nullptr;    
+	vulkan->result = vkEnumeratePhysicalDevices(vulkan->instance, &physicalDeviceCount, nullptr);
 	if (vulkan->result != VK_SUCCESS || physicalDeviceCount == 0) {
 	    if (vulkan->result == VK_SUCCESS) vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
 	    logMessage(POP_ERROR, "Physical Device not found\n");
@@ -77,7 +77,7 @@
 	bool threadCreated = false;
 	bool joined = false;
 
-	if (pthread_create(&queueThread, NULL, findQueueFamily, &queueTask) != 0) {
+	if (pthread_create(&queueThread, nullptr, findQueueFamily, &queueTask) != 0) {
 	    vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
 	    logMessage(POP_ERROR, "Failed to create queue thread\n");
 	    goto clean;
@@ -105,8 +105,8 @@
 	logMessage(POP_INFO, "Selected MSAA [x%u] samples\n", physicalDevice->msaaSamples);
 	
 	uint32_t extensionPropertyCount;
-	VkExtensionProperties *extensionProperties = NULL;
-	vulkan->result = vkEnumerateDeviceExtensionProperties(vulkan->physicalDevice, NULL, &extensionPropertyCount, NULL);
+	VkExtensionProperties *extensionProperties = nullptr;
+	vulkan->result = vkEnumerateDeviceExtensionProperties(vulkan->physicalDevice, nullptr, &extensionPropertyCount, nullptr);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to enumerate device extension properties [%d]\n", vulkan->result);
 	    goto clean;
@@ -117,7 +117,7 @@
 	    logMessage(POP_ERROR, "Failed to malloc memory\n");
 	    goto clean;
 	}
-	vulkan->result = vkEnumerateDeviceExtensionProperties(vulkan->physicalDevice, NULL, &extensionPropertyCount, extensionProperties);
+	vulkan->result = vkEnumerateDeviceExtensionProperties(vulkan->physicalDevice, nullptr, &extensionPropertyCount, extensionProperties);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to enumerate device extension properties [%d]\n", vulkan->result);
 	    goto clean;
@@ -141,7 +141,7 @@
 	    }
 	}
 	
-	if ((pthread_join(queueThread, NULL)) != 0) {
+	if ((pthread_join(queueThread, nullptr)) != 0) {
 	    vulkan->result = VK_ERROR_INITIALIZATION_FAILED; 
 	    logMessage(POP_ERROR, "Failed to join queue thread\n");
 	    goto clean;
@@ -156,13 +156,13 @@
  clean:
 	/* for (size_t i = 0; i < 10; ++i) { */
 	/*     Node *current = hashTables[i].items; */
-	/*     while (current != NULL) { */
+	/*     while (current != nullptr) { */
 	/* 	Node *next = current->next; */
 	/* 	free(current); */
 	/* 	current = next; */
 	/*     } */
 	/* } */
-	if (threadCreated && !joined) pthread_join(queueThread, NULL);
+	if (threadCreated && !joined) pthread_join(queueThread, nullptr);
 	free(extensionProperties);
 	free(physicalDevices);
 	return vulkan->result;
@@ -176,9 +176,9 @@
 	VkResult threadResult = queueTask->result;
 
 	uint32_t queueFamilyPropertyCount;
-	VkQueueFamilyProperties *queueFamilyProperties = NULL;
+	VkQueueFamilyProperties *queueFamilyProperties = nullptr;
 
-	vkGetPhysicalDeviceQueueFamilyProperties(vulkan->physicalDevice, &queueFamilyPropertyCount, NULL);
+	vkGetPhysicalDeviceQueueFamilyProperties(vulkan->physicalDevice, &queueFamilyPropertyCount, nullptr);
 	queueFamilyProperties = malloc(sizeof(*queueFamilyProperties) * queueFamilyPropertyCount);
 	if (!queueFamilyProperties) {
 	    threadResult = VK_ERROR_OUT_OF_HOST_MEMORY;
@@ -202,7 +202,7 @@
  clean:
 	free(queueFamilyProperties);    
 	queueTask->result = threadResult; 
-	return NULL;
+	return nullptr;
     }
 #endif
     

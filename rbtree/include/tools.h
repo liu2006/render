@@ -11,7 +11,7 @@
 #include <string.h>
 #include <stdint.h>
 
-typedef enum LogLevel {
+typedef enum LogLevel : int8_t {
     POP_INFO = 0,
     POP_ERROR = 1
 } LogLevel;
@@ -70,7 +70,7 @@ logMessageImpl(level, __FILE__, __LINE__, __VA_ARGS__);
 	    [POP_INFO] = "INFO", 
 	    [POP_ERROR] = "ERROR"
 	};
-	FILE *stream = NULL;
+	FILE *stream = nullptr;
     
 	if (level == POP_ERROR) {
 	    stream = stderr;
@@ -228,7 +228,7 @@ logMessageImpl(level, __FILE__, __LINE__, __VA_ARGS__);
     bool hashTableInsert(HashTable *table, Node *newNode)
     {
 	size_t index = newNode->key % table->capacity;
-	if (table->buckets[index] == NULL) {
+	if (table->buckets[index] == nullptr) {
 	    table->buckets[index] = newNode;
 	    table->count++;
 	} else if (newNode->key < table->buckets[index]->key) {
@@ -236,8 +236,8 @@ logMessageImpl(level, __FILE__, __LINE__, __VA_ARGS__);
 	    table->buckets[index] = newNode;
 	    table->count++;
 	} else {
-	    for (Node *ptr = table->buckets[index]; ptr != NULL; ptr = ptr->next) {
-		if (ptr->next == NULL) {
+	    for (Node *ptr = table->buckets[index]; ptr != nullptr; ptr = ptr->next) {
+		if (ptr->next == nullptr) {
 		    ptr->next = newNode;
 		    table->count++;
 		    break;
@@ -262,7 +262,7 @@ logMessageImpl(level, __FILE__, __LINE__, __VA_ARGS__);
 	}
 	for (size_t i = 0; i < table->capacity; ++i) {
 	    fprintf(file, "Bucket [%c]\n", (int)i + 'A');
-	    for (Node *current = table->buckets[i]; current != NULL; current = current->next) {
+	    for (Node *current = table->buckets[i]; current != nullptr; current = current->next) {
 		fprintf(file, "%u -> %s\n", current->key, current->value);
 	    }
 	}
@@ -273,7 +273,7 @@ logMessageImpl(level, __FILE__, __LINE__, __VA_ARGS__);
     {
 	for (size_t i = 0; i < table->capacity; ++i) {
 	    Node *current = table->buckets[i];
-	    while (current != NULL) {
+	    while (current != nullptr) {
 		Node *next = current->next;
 		free(current);
 		current = next;
@@ -284,7 +284,7 @@ logMessageImpl(level, __FILE__, __LINE__, __VA_ARGS__);
 
     int sqliteCreate(Sqlite *sqlite, HashTable *table)
     {
-	sqlite3_stmt *stmt = NULL;
+	sqlite3_stmt *stmt = nullptr;
 	
 	sqlite->result = sqlite3_open("token.db", &sqlite->db);
 	if (sqlite->result != SQLITE_OK) {
@@ -297,14 +297,14 @@ logMessageImpl(level, __FILE__, __LINE__, __VA_ARGS__);
 		"key INTEGER, "
 		"value TEXT)";
     
-	sqlite->result = sqlite3_exec(sqlite->db, sql, NULL, NULL, NULL);
+	sqlite->result = sqlite3_exec(sqlite->db, sql, nullptr, nullptr, nullptr);
 	if (sqlite->result != SQLITE_OK) {
 	    logMessage(POP_ERROR, "Failed to execute SQL: %s\n", sqlite3_errmsg(sqlite->db));
 	    goto clean;
 	}
 	sql = "INSERT INTO token (key, value) VALUES (?, ?);";
     
-	sqlite->result = sqlite3_prepare_v2(sqlite->db, sql, -1, &stmt, NULL);
+	sqlite->result = sqlite3_prepare_v2(sqlite->db, sql, -1, &stmt, nullptr);
 	if (sqlite->result != SQLITE_OK) {
 	    logMessage(POP_ERROR, "Failed to prepare: %s\n", sqlite3_errmsg(sqlite->db));
 	    goto clean;
@@ -312,7 +312,7 @@ logMessageImpl(level, __FILE__, __LINE__, __VA_ARGS__);
     
 	for (size_t i = 0; i < table->capacity; ++i) {
 	    logMessage(POP_INFO, "Bucket: %zu\n", i);
-	    for (Node *current = table->buckets[i]; current != NULL; current = current->next) {
+	    for (Node *current = table->buckets[i]; current != nullptr; current = current->next) {
 		sqlite->result = sqlite3_bind_int64(stmt, 1, (sqlite3_int64)current->key);
 		if (sqlite->result != SQLITE_OK) {
 		    logMessage(POP_ERROR, "Failed to bind: %s\n", sqlite3_errmsg(sqlite->db));

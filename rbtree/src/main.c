@@ -12,7 +12,7 @@ int main(int argc, char **argv)
     (void)argv;
     bool result = false;
     const char *home = getenv("HOME");
-    HashTable table = {0};
+    HashTable table = {};
     
     char inputPath[BUFFER_SIZE];
     snprintf(inputPath, sizeof(inputPath), "%s/Downloads/shakespeare.txt", home);
@@ -29,7 +29,7 @@ int main(int argc, char **argv)
 	goto clean;
     }
 
-    StringArray strings = {0};
+    StringArray strings = {};
     if (!stringArrayCreate(outputPath, &strings)) {
 	result = false;
 	goto clean;
@@ -52,7 +52,7 @@ int main(int argc, char **argv)
 	}
 	newNode->value = strings.items[i];
 	newNode->key = hash(strings.items[i]);
-	newNode->next = NULL;
+	newNode->next = nullptr;
 	if (!hashTableInsert(&table, newNode)) {
 	    result = false;
 	    goto clean;
@@ -60,7 +60,7 @@ int main(int argc, char **argv)
     }
 
     /* ============================================ */
-    Sqlite sqlite = {0};
+    Sqlite sqlite = {};
 
     if (sqliteCreate(&sqlite, &table) != SQLITE_OK) {
 	result = false;

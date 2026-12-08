@@ -7,7 +7,7 @@
 	Vulkan *vulkan = context->vulkan;
 	const VkCommandBufferAllocateInfo allocateInfo = {
 	    .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .commandPool = vulkan->commandPool,
 	    .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
 	    .commandBufferCount = 1
@@ -19,9 +19,9 @@
 	}
 	const VkCommandBufferBeginInfo beginInfo = {
 	    .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
-	    .pInheritanceInfo = NULL
+	    .pInheritanceInfo = nullptr
 	};
 	vulkan->result = vkBeginCommandBuffer(vulkan->commandBuffer, &beginInfo);
 	if (vulkan->result != VK_SUCCESS) {

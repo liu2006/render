@@ -11,39 +11,39 @@
 	SwapChain *swapChain = context->swapChain;
 	Pipeline *pipeline = context->pipeline;
 	
-	uint32_t *code = NULL;	
+	uint32_t *code = nullptr;	
 	size_t codeSize = 0;
 	if (!readFile(pipeline->filePath, &code, &codeSize)) goto clean;
 
 	const VkShaderModuleCreateInfo shaderModuleInfo = {
 	    .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
 	    .codeSize = codeSize,
 	    .pCode = code
 	};
-	vulkan->result = vkCreateShaderModule(vulkan->device,&shaderModuleInfo, NULL, &vulkan->shaderModule);
+	vulkan->result = vkCreateShaderModule(vulkan->device,&shaderModuleInfo, nullptr, &vulkan->shaderModule);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to create shader module\n");
 	    goto clean;
 	}
 	const VkPipelineShaderStageCreateInfo vertShaderStageInfo = {
 	    .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
 	    .stage = VK_SHADER_STAGE_VERTEX_BIT,
 	    .module = vulkan->shaderModule,
 	    .pName = "vertMain",
-	    .pSpecializationInfo = NULL
+	    .pSpecializationInfo = nullptr
 	};
 	const VkPipelineShaderStageCreateInfo fragShaderStageInfo = {
 	    .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
 	    .stage = VK_SHADER_STAGE_FRAGMENT_BIT,
 	    .module = vulkan->shaderModule,
 	    .pName = "fragMain",
-	    .pSpecializationInfo = NULL
+	    .pSpecializationInfo = nullptr
 	};
 	const VkPipelineShaderStageCreateInfo shaderStages[] = { vertShaderStageInfo, fragShaderStageInfo };
 
@@ -68,7 +68,7 @@
 	};
 	const VkPipelineVertexInputStateCreateInfo vertexInputInfo = {
 	    .sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
 	    .vertexBindingDescriptionCount = 1,
 	    .pVertexBindingDescriptions = &vertexInputBindingDescription,
@@ -77,14 +77,14 @@
 	};
 	const VkPipelineInputAssemblyStateCreateInfo inputAssemblyInfo = {
 	    .sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
 	    .topology = VK_PRIMITIVE_TOPOLOGY_LINE_LIST,
 	    .primitiveRestartEnable = VK_FALSE,
 	};
 	const VkPipelineViewportStateCreateInfo viewportInfo = {
 	    .sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
 	    .viewportCount = 1,
 	    .pViewports = &(const VkViewport){
@@ -109,7 +109,7 @@
 	};
 	const VkPipelineRasterizationStateCreateInfo rasterizationInfo = {
 	    .sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
 	    .depthClampEnable = VK_FALSE,
 	    .rasterizerDiscardEnable = VK_FALSE,
@@ -124,12 +124,12 @@
 	};
 	const VkPipelineMultisampleStateCreateInfo multisampleInfo = {
 	    .sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
 	    .rasterizationSamples = physicalDevice->msaaSamples,
 	    .sampleShadingEnable = VK_TRUE,
 	    .minSampleShading = 1.0f,
-	    .pSampleMask = NULL,
+	    .pSampleMask = nullptr,
 	    .alphaToCoverageEnable = VK_FALSE,
 	    .alphaToOneEnable = VK_FALSE
 	};
@@ -146,7 +146,7 @@
 	};
 	const VkPipelineColorBlendStateCreateInfo colorBlendInfo = {
 	    .sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
 	    .logicOpEnable = VK_FALSE,
 	    .logicOp = VK_LOGIC_OP_COPY,
@@ -156,7 +156,7 @@
 	};
 	const VkPipelineRenderingCreateInfo renderingInfo = {
 	    .sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .viewMask = 0,
 	    .colorAttachmentCount = 1,
 	    .pColorAttachmentFormats = &swapChain->formats[swapChain->formatIndex].format,
@@ -166,22 +166,22 @@
 	const VkDynamicState dynamicStates[] = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR};
 	const VkPipelineDynamicStateCreateInfo dynamicStateInfo = {
 	    .sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
 	    .dynamicStateCount = sizeof(dynamicStates) / sizeof(*dynamicStates),
 	    .pDynamicStates = dynamicStates
 	};
 	const VkPipelineLayoutCreateInfo layoutInfo = {
 	    .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
 	    .setLayoutCount = 0,
-	    .pSetLayouts = NULL,
+	    .pSetLayouts = nullptr,
 	    .pushConstantRangeCount = 0,
-	    .pPushConstantRanges = NULL,
+	    .pPushConstantRanges = nullptr,
 	};
 	
-	vulkan->result = vkCreatePipelineLayout(vulkan->device, &layoutInfo, NULL, &vulkan->pipelineLayout);
+	vulkan->result = vkCreatePipelineLayout(vulkan->device, &layoutInfo, nullptr, &vulkan->pipelineLayout);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to create pipeline layout\n");
 	    goto clean;
@@ -194,11 +194,11 @@
 	    .pStages = shaderStages,
 	    .pVertexInputState = &vertexInputInfo,
 	    .pInputAssemblyState = &inputAssemblyInfo,
-	    .pTessellationState = NULL,
+	    .pTessellationState = nullptr,
 	    .pViewportState = &viewportInfo,
 	    .pRasterizationState = &rasterizationInfo,
 	    .pMultisampleState = &multisampleInfo,
-	    .pDepthStencilState = NULL,
+	    .pDepthStencilState = nullptr,
 	    .pColorBlendState = &colorBlendInfo,
 	    .pDynamicState = &dynamicStateInfo,
 	    .layout = vulkan->pipelineLayout,
@@ -208,7 +208,7 @@
 	    .basePipelineIndex = -1
 	};
 	vulkan->result = vkCreateGraphicsPipelines(vulkan->device,
-						   VK_NULL_HANDLE, 1, &graphicsPipelineInfo, NULL, &vulkan->graphicsPipeline);
+						   VK_NULL_HANDLE, 1, &graphicsPipelineInfo, nullptr, &vulkan->graphicsPipeline);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to create graphics pipeline\n");
 	    goto clean;
@@ -221,7 +221,7 @@
     }
 
     bool readFile(const char *fname, uint32_t **code, size_t *codeSize) {
-	FILE *shaderFile = NULL;
+	FILE *shaderFile = nullptr;
 	shaderFile = fopen(fname, "rb");
 	if (!shaderFile) {
 	    logMessage(POP_ERROR, "Failed to open shader file\n");

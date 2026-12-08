@@ -19,10 +19,10 @@ int main(int argc, char **argv)
         logMessage(POP_ERROR, "Usage: %s <shader-file>\n", argv[0]);
         return 1;
     }
-    Glfw glfw = {0};
-    Vulkan vulkan = {0};
-    PhysicalDevice physicalDevice = {0};
-    SwapChain swapChain = {0};
+    Glfw glfw = {};
+    Vulkan vulkan = {};
+    PhysicalDevice physicalDevice = {};
+    SwapChain swapChain = {};
     Pipeline pipeline = {
 	.filePath = argv[1],
     };

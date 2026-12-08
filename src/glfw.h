@@ -25,7 +25,7 @@
 	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
 	glfwWindowHint(GLFW_REFRESH_RATE, WINDOW_RATE);
 
-	glfw->window = glfwCreateWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "vulkan", NULL, NULL);
+	glfw->window = glfwCreateWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "vulkan", nullptr, nullptr);
 	if (!glfw->window) {
 	    logMessage(POP_ERROR, "Failed to create GLFW window\n");
 	    glfwTerminate();

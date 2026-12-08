@@ -16,7 +16,7 @@
 	PhysicalDevice *physicalDevice = context->physicalDevice;
 	SwapChain *swapChain = context->swapChain;
 
-	vulkan->result = glfwCreateWindowSurface(vulkan->instance, glfw->window, NULL, &vulkan->surface);
+	vulkan->result = glfwCreateWindowSurface(vulkan->instance, glfw->window, nullptr, &vulkan->surface);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to create window surface [%d]\n", vulkan->result);
 	    goto clean;
@@ -30,7 +30,7 @@
 	bool threadCreated = false;
 	bool joined = false;
 
-	if ((pthread_create(&surfaceThread, NULL, pickSurfaceProperties, &surfaceTask) != 0)) {
+	if ((pthread_create(&surfaceThread, nullptr, pickSurfaceProperties, &surfaceTask) != 0)) {
 	    logMessage(POP_ERROR, "Failed to create surface thread\n");
 	    goto clean;
 	}
@@ -55,7 +55,7 @@
 	if (swapChain->imageCount < surfaceCapabilities.minImageCount) {
 	    swapChain->imageCount = surfaceCapabilities.minImageCount;
 	}
-	if ((pthread_join(surfaceThread, NULL)) != 0) {
+	if ((pthread_join(surfaceThread, nullptr)) != 0) {
 	    logMessage(POP_ERROR, "Failed to join surface thread\n");
 	    goto clean;
 	}
@@ -68,7 +68,7 @@
 	}
 	const VkSwapchainCreateInfoKHR swapChainInfo = {
 	    .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
 	    .surface = vulkan->surface,
 	    .minImageCount = swapChain->imageCount,
@@ -79,14 +79,14 @@
 	    .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
 	    .imageSharingMode = VK_SHARING_MODE_EXCLUSIVE,
 	    .queueFamilyIndexCount = 0,
-	    .pQueueFamilyIndices = NULL,
+	    .pQueueFamilyIndices = nullptr,
 	    .preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR,
 	    .compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
 	    .presentMode = swapChain->presentModes[swapChain->presentModeIndex],
 	    .clipped = VK_TRUE,
 	    .oldSwapchain = VK_NULL_HANDLE,
 	};
-	vulkan->result = vkCreateSwapchainKHR(vulkan->device, &swapChainInfo, NULL, &vulkan->swapChain);
+	vulkan->result = vkCreateSwapchainKHR(vulkan->device, &swapChainInfo, nullptr, &vulkan->swapChain);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to create swap chain [%d]\n", vulkan->result);
 	    goto clean;
@@ -101,7 +101,7 @@
 	}     
 	VkImageViewCreateInfo imageViewInfo = { 
             .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
 	    .image = VK_NULL_HANDLE,
 	    .viewType = VK_IMAGE_VIEW_TYPE_2D,
@@ -128,7 +128,7 @@
 	}
 	for (uint32_t i = 0; i < swapChain->imageCount; ++i) {
 	    imageViewInfo.image = vulkan->images[i]; 
-	    vulkan->result = vkCreateImageView(vulkan->device, &imageViewInfo, NULL, &vulkan->imageViews[i]);
+	    vulkan->result = vkCreateImageView(vulkan->device, &imageViewInfo, nullptr, &vulkan->imageViews[i]);
 	    if (vulkan->result != VK_SUCCESS) {
 		logMessage(POP_ERROR, "Failed to create image view [%d]\n", vulkan->result); 
 		goto clean;
@@ -136,7 +136,7 @@
 	}
 	const VkImageCreateInfo msaaImageInfo = {
 	    .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
 	    .imageType = VK_IMAGE_TYPE_2D,
 	    .format = swapChain->formats[swapChain->formatIndex].format,
@@ -152,11 +152,11 @@
 	    .usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT,
 	    .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
 	    .queueFamilyIndexCount = 0,
-	    .pQueueFamilyIndices = NULL,
+	    .pQueueFamilyIndices = nullptr,
 	    .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
 	};
     
-	vulkan->result = vkCreateImage(vulkan->device, &msaaImageInfo, NULL, &vulkan->msaaImage);
+	vulkan->result = vkCreateImage(vulkan->device, &msaaImageInfo, nullptr, &vulkan->msaaImage);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to create msaa image [%d]\n", vulkan->result);
 	    goto clean;
@@ -182,11 +182,11 @@
 	}
 	const VkMemoryAllocateInfo allocateInfo = {
 	    .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .allocationSize = imageMemoryRequirements.size,
 	    .memoryTypeIndex = memoryTypeIndex
 	};    
-	vulkan->result = vkAllocateMemory(vulkan->device, &allocateInfo, NULL, &vulkan->msaaImageMemory);
+	vulkan->result = vkAllocateMemory(vulkan->device, &allocateInfo, nullptr, &vulkan->msaaImageMemory);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to allocate memory for MSAA image [%d]\n", vulkan->result);
 	    goto clean;
@@ -198,7 +198,7 @@
 	}
 	const VkImageViewCreateInfo msaaImageViewInfo = {
 	    .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
 	    .image = vulkan->msaaImage,
 	    .viewType = VK_IMAGE_VIEW_TYPE_2D,
@@ -217,14 +217,14 @@
 		.layerCount = 1
 	    }
 	};
-	vulkan->result = vkCreateImageView(vulkan->device, &msaaImageViewInfo, NULL, &vulkan->msaaImageView);
+	vulkan->result = vkCreateImageView(vulkan->device, &msaaImageViewInfo, nullptr, &vulkan->msaaImageView);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to create image view for MSAA [%d]", vulkan->result);
 	    goto clean;
 	}
 	vulkan->result = VK_SUCCESS;
  clean:
-	if (threadCreated && !joined) pthread_join(surfaceThread, NULL);
+	if (threadCreated && !joined) pthread_join(surfaceThread, nullptr);
 	free(swapChain->presentModes);
 	free(swapChain->formats);
 	return vulkan->result; 
@@ -237,7 +237,7 @@
 	VkResult threadResult = VK_SUCCESS;
 	SwapChain *swapChain = surfaceTask->swapChain;
 	threadResult = vkGetPhysicalDeviceSurfaceFormatsKHR(vulkan->physicalDevice, 
-							vulkan->surface, &swapChain->formatCount, NULL);
+							vulkan->surface, &swapChain->formatCount, nullptr);
 	if (threadResult != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to get surface formats [%d]\n", threadResult);
 	    goto clean;
@@ -265,7 +265,7 @@
 	threadResult = vkGetPhysicalDeviceSurfacePresentModesKHR(vulkan->physicalDevice, 
 							     vulkan->surface, 
 							     &swapChain->presentModeCount,
-							     NULL);
+							     nullptr);
 	if (threadResult != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to get surface present modes [%d]\n", threadResult);
 	    goto clean;
@@ -292,7 +292,7 @@
 	}
  clean:
 	surfaceTask->result = threadResult;
-	return NULL;
+	return nullptr;
     }
 #endif
 

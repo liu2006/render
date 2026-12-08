@@ -14,16 +14,16 @@
     int createBuffer(Vulkan *vulkan, BufferInfo *buffer) {
 	const VkBufferCreateInfo bufferInfo = {
 	    .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
 	    .size = buffer->size,
 	    .usage = buffer->usage,
 	    .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
 	    .queueFamilyIndexCount = 0,
-	    .pQueueFamilyIndices = NULL
+	    .pQueueFamilyIndices = nullptr
 	};
 	
-	vulkan->result = vkCreateBuffer(vulkan->device, &bufferInfo, NULL, buffer->buffer);
+	vulkan->result = vkCreateBuffer(vulkan->device, &bufferInfo, nullptr, buffer->buffer);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to create buffer [%d]\n", vulkan->result);
 	    goto clean;
@@ -52,12 +52,12 @@
 	}
 	const VkMemoryAllocateInfo allocateInfo = {
 	    .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .allocationSize = memoryRequirements.size,
 	    .memoryTypeIndex = memoryTypeIndex,
 	};
 	
-	vulkan->result = vkAllocateMemory(vulkan->device, &allocateInfo, NULL, buffer->memory);
+	vulkan->result = vkAllocateMemory(vulkan->device, &allocateInfo, nullptr, buffer->memory);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to allocate buffer memory [%d]\n", vulkan->result);
 	    goto clean;
@@ -97,7 +97,7 @@
 	};
 	if (createBuffer(vulkan, &stagingBufferInfo) != VK_SUCCESS) goto clean;
 	
-	void *data = NULL;
+	void *data = nullptr;
 	vulkan->result = vkMapMemory(vulkan->device, stagingBufferMemory, 0, stagingBufferInfo.requirementSize, 0, &data);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to map buffer memory [%d]\n", vulkan->result);
@@ -118,7 +118,7 @@
 	VkCommandBuffer commandCopyBuffer = VK_NULL_HANDLE; 
 	const VkCommandBufferAllocateInfo commandBufferAllocateInfo = {
 	    .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .commandPool = vulkan->commandPool,
 	    .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
 	    .commandBufferCount = 1
@@ -130,9 +130,9 @@
 	}
 	const VkCommandBufferBeginInfo beginInfo ={
 	    .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
-	    .pInheritanceInfo = NULL
+	    .pInheritanceInfo = nullptr
 	};
 
 	vulkan->result = vkBeginCommandBuffer(commandCopyBuffer, &beginInfo);
@@ -153,22 +153,22 @@
 	}
 	const VkSubmitInfo submitInfo = {
 	    .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO,
-            .pNext = NULL,
+            .pNext = nullptr,
 	    .waitSemaphoreCount = 0,
-	    .pWaitSemaphores = NULL,
-	    .pWaitDstStageMask = NULL,
+	    .pWaitSemaphores = nullptr,
+	    .pWaitDstStageMask = nullptr,
 	    .commandBufferCount = 1,
 	    .pCommandBuffers = &commandCopyBuffer,
 	    .signalSemaphoreCount = 0,
-	    .pSignalSemaphores = NULL
+	    .pSignalSemaphores = nullptr
 	};
 	VkFence fence = VK_NULL_HANDLE;
 	const VkFenceCreateInfo fenceInfo = {
 	    .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0
 	};
-	vulkan->result = vkCreateFence(vulkan->device, &fenceInfo, NULL, &fence);
+	vulkan->result = vkCreateFence(vulkan->device, &fenceInfo, nullptr, &fence);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to create fence\n");
 	    goto clean;
@@ -188,10 +188,10 @@
 	vulkan->result = VK_SUCCESS;
 	logMessage(POP_INFO, "Vertex buffer created\n");
  clean:
-	vkDestroyFence(vulkan->device, fence, NULL);
+	vkDestroyFence(vulkan->device, fence, nullptr);
 	vkFreeCommandBuffers(vulkan->device, vulkan->commandPool, 1, &commandCopyBuffer);
-	vkDestroyBuffer(vulkan->device, stagingBuffer, NULL);
-	vkFreeMemory(vulkan->device, stagingBufferMemory, NULL);
+	vkDestroyBuffer(vulkan->device, stagingBuffer, nullptr);
+	vkFreeMemory(vulkan->device, stagingBufferMemory, nullptr);
 	return vulkan->result;
     }
 
@@ -224,7 +224,7 @@
 	VkCommandBuffer commandCopyBuffer = VK_NULL_HANDLE;
 	const VkCommandBufferAllocateInfo commandBufferAllocateInfo = {
 	    .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .commandPool = vulkan->commandPool,
 	    .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
 	    .commandBufferCount = 1
@@ -237,9 +237,9 @@
 	}
 	const VkCommandBufferBeginInfo beginInfo = {
 	    .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
-	    .pInheritanceInfo = NULL
+	    .pInheritanceInfo = nullptr
 	};
 	vulkan->result = vkBeginCommandBuffer(commandCopyBuffer, &beginInfo);
 	if (vulkan->result != VK_SUCCESS) {
@@ -259,22 +259,22 @@
 	}
 	const VkSubmitInfo submitInfo = {
 	    .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .waitSemaphoreCount = 0,
-	    .pWaitSemaphores = NULL,
-	    .pWaitDstStageMask = NULL,
+	    .pWaitSemaphores = nullptr,
+	    .pWaitDstStageMask = nullptr,
 	    .commandBufferCount = 1,
 	    .pCommandBuffers = &commandCopyBuffer,
 	    .signalSemaphoreCount = 0,
-	    .pSignalSemaphores = NULL
+	    .pSignalSemaphores = nullptr
 	};
 	VkFence fence = VK_NULL_HANDLE;
 	const VkFenceCreateInfo fenceInfo = {
 	    .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0
 	};
-	vulkan->result = vkCreateFence(vulkan->device, &fenceInfo, NULL, &fence);
+	vulkan->result = vkCreateFence(vulkan->device, &fenceInfo, nullptr, &fence);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to create fence [%d]\n", vulkan->result);
 	    goto clean; 
@@ -292,10 +292,10 @@
 	vulkan->result = VK_SUCCESS;
 	logMessage(POP_INFO, "Index buffer created\n");
  clean:
-	vkDestroyFence(vulkan->device, fence, NULL);
+	vkDestroyFence(vulkan->device, fence, nullptr);
 	vkFreeCommandBuffers(vulkan->device, vulkan->commandPool, 1, &commandCopyBuffer);
-	vkFreeMemory(vulkan->device, stagingBufferMemory, NULL);
-	vkDestroyBuffer(vulkan->device, stagingBuffer, NULL);
+	vkFreeMemory(vulkan->device, stagingBufferMemory, nullptr);
+	vkDestroyBuffer(vulkan->device, stagingBuffer, nullptr);
 	return vulkan->result;
     }
 #endif

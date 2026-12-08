@@ -10,7 +10,7 @@
 	float queuePriority = 1.0f;
 	const VkDeviceQueueCreateInfo queueInfo = {
 	    .sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO, 
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,
 	    .queueFamilyIndex = physicalDevice->graphicsIndex,
 	    .queueCount = 1,
@@ -18,7 +18,7 @@
 	};
 	VkPhysicalDeviceExtendedDynamicStateFeaturesEXT dynamicState = {
 	    .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_FEATURES_EXT,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .extendedDynamicState = VK_TRUE
 	};
 	VkPhysicalDeviceVulkan13Features features13 = {
@@ -45,13 +45,13 @@
 	    .queueCreateInfoCount = 1,
 	    .pQueueCreateInfos = &queueInfo,
 	    .enabledLayerCount = 0,
-	    .ppEnabledLayerNames = NULL,
+	    .ppEnabledLayerNames = nullptr,
 	    .enabledExtensionCount = physicalDevice->extensionCount,
 	    .ppEnabledExtensionNames = physicalDevice->extensions,
-	    .pEnabledFeatures = NULL
+	    .pEnabledFeatures = nullptr
 	};
     
-	vulkan->result = vkCreateDevice(vulkan->physicalDevice, &deviceInfo, NULL, &vulkan->device);
+	vulkan->result = vkCreateDevice(vulkan->physicalDevice, &deviceInfo, nullptr, &vulkan->device);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to create logical device [%]\n", vulkan->result);
 	    goto clean;

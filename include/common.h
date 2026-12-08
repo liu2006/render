@@ -1,6 +1,8 @@
 #ifndef L_COMMON_H_
 #define L_COMMON_H_
 
+#define _POSIX_C_SOURCE 200809L
+
 #ifdef NDEBUG
 #define ENABLE_VALIDATION 0
 #else 

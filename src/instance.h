@@ -24,7 +24,7 @@
 	bool threadCreated = false;
 	bool joined = false;
     
-	if (pthread_create(&layerThread, NULL, enableLayers, &layerTask) != 0) {
+	if (pthread_create(&layerThread, nullptr, enableLayers, &layerTask) != 0) {
 	    vulkan->result = VK_ERROR_INITIALIZATION_FAILED; 
 	    logMessage(POP_ERROR, "Failed to create layer thread\n");
 	    goto clean; 
@@ -41,8 +41,8 @@
 	}
 	
 	uint32_t extensionPropertyCount;
-	VkExtensionProperties *extensionProperties = NULL;
-	vulkan->result = vkEnumerateInstanceExtensionProperties(NULL, &extensionPropertyCount, NULL);
+	VkExtensionProperties *extensionProperties = nullptr;
+	vulkan->result = vkEnumerateInstanceExtensionProperties(nullptr, &extensionPropertyCount, nullptr);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to enumerate instance extension properties [%d]\n", vulkan->result);
 	    goto clean;
@@ -53,7 +53,7 @@
 	    logMessage(POP_ERROR, "Failed to malloc memory\n");
 	    goto clean;
 	}
-	vulkan->result = vkEnumerateInstanceExtensionProperties(NULL, &extensionPropertyCount, extensionProperties);
+	vulkan->result = vkEnumerateInstanceExtensionProperties(nullptr, &extensionPropertyCount, extensionProperties);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to enumerate instance extension properties [%d]\n", vulkan->result);
 	    goto clean;
@@ -75,7 +75,7 @@
 	}
 	const VkApplicationInfo appInfo = {
 	    .sType = VK_STRUCTURE_TYPE_APPLICATION_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .pApplicationName = "render",
 	    .applicationVersion = VK_MAKE_VERSION(1, 0, 0),
 	    .pEngineName = "No Engine",
@@ -83,7 +83,7 @@
 	    .apiVersion = VK_API_VERSION_1_4
 	};
 	
-	if ((pthread_join(layerThread, NULL)) != 0) {
+	if ((pthread_join(layerThread, nullptr)) != 0) {
 	    vulkan->result = VK_ERROR_EXTENSION_NOT_PRESENT;
 	    logMessage(POP_ERROR, "Failed to join layer thread\n");
 	    goto clean;
@@ -97,7 +97,7 @@
 	}
 	const VkInstanceCreateInfo instanceInfo = {
 	    .sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
-	    .pNext = NULL,
+	    .pNext = nullptr,
 	    .flags = 0,  
 	    .pApplicationInfo = &appInfo,
 	    .enabledLayerCount = layerTask.layerCount, 
@@ -105,7 +105,7 @@
 	    .enabledExtensionCount = extensionCount,
 	    .ppEnabledExtensionNames = extensions
 	};
-	vulkan->result = vkCreateInstance(&instanceInfo, NULL, &vulkan->instance);
+	vulkan->result = vkCreateInstance(&instanceInfo, nullptr, &vulkan->instance);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to create vulkan instance [%d]\n", vulkan->result);
 	    goto clean;
@@ -113,7 +113,7 @@
 	vulkan->result = VK_SUCCESS;
 	logMessage(POP_INFO, "Vulkan instance created\n");
  clean:
-	if (threadCreated && !joined) pthread_join(layerThread, NULL);
+	if (threadCreated && !joined) pthread_join(layerThread, nullptr);
 	free(extensionProperties);
 	return vulkan->result;
     }
@@ -127,10 +127,10 @@
 	uint32_t layerCount = layerTask->layerCount;
 	
 	uint32_t layerPropertyCount;
-	VkLayerProperties *layerProperties = NULL;
+	VkLayerProperties *layerProperties = nullptr;
 	
 #if ENABLE_VALIDATION
-	threadResult = vkEnumerateInstanceLayerProperties(&layerPropertyCount, NULL);
+	threadResult = vkEnumerateInstanceLayerProperties(&layerPropertyCount, nullptr);
 	if (threadResult != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to enumerate instance layer properties [%d]\n", threadResult);
 	    goto clean;
@@ -170,7 +170,7 @@
 	logMessage(POP_INFO, "Layer not enabled\n");    
 #endif
 	layerTask->result = threadResult; 
-	return NULL;
+	return nullptr;
     }
 #endif
 
