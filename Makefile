@@ -7,12 +7,14 @@ LDLIBS := -lglfw3 -lvulkan -lm
 BUILD_DIR := build
 BIN_DIR := $(BUILD_DIR)/bin
 OBJ_DIR := $(BUILD_DIR)/obj
-SRC := $(wildcard src/*.c)
-OBJ := $(patsubst src/%.c,$(OBJ_DIR)/%.o,$(SRC))
+SRC_DIR := src
+
+SRC := $(wildcard $(SRC_DIR)/*.c)
+OBJ := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRC))
 TARGET := $(BIN_DIR)/render
 
-$(OBJ_DIR)/%.o : src/%.c | $(OBJ_DIR)
-	$(CC) -c $< -o $@ $(CFLAGS) $(CPPFLAGS)
+$(OBJ_DIR)/%.o : $(SRC_DIR)/%.c | $(OBJ_DIR)
+	$(CC) -o $@ -c $< $(CFLAGS) $(CPPFLAGS)
 
 $(TARGET) : $(OBJ) | $(BIN_DIR)
 	$(CC) -o $@ $^ $(LDFLAGS) $(LDLIBS)

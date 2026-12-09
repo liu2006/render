@@ -1,13 +1,10 @@
 #ifndef L_GLFW_H_
 #define L_GLFW_H_
 
-
 #if defined(GLFW_IMPLEMENTATION)
-    enum {
-	WINDOW_WIDTH = 1920,
-	WINDOW_HEIGHT = 1080,
-	WINDOW_RATE = 165
-    };
+    constexpr uint32_t width = 1920;
+    constexpr uint32_t height = 1080;
+    constexpr uint32_t rate = 165;
 
     bool createWindow(Context *context)
     {
@@ -23,9 +20,9 @@
 	glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
 	glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
 	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-	glfwWindowHint(GLFW_REFRESH_RATE, WINDOW_RATE);
+	glfwWindowHint(GLFW_REFRESH_RATE, rate);
 
-	glfw->window = glfwCreateWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "vulkan", nullptr, nullptr);
+	glfw->window = glfwCreateWindow(width, height, "vulkan", nullptr, nullptr);
 	if (!glfw->window) {
 	    logMessage(POP_ERROR, "Failed to create GLFW window\n");
 	    glfwTerminate();

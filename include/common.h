@@ -20,7 +20,7 @@
 #include <assert.h>
 #include <time.h>
 
-typedef enum LogLevel {
+typedef enum LogLevel : int8_t {
     POP_INFO = 0,
     POP_ERROR = 1
 } LogLevel;
@@ -60,11 +60,11 @@ typedef struct Vulkan {
 } Vulkan;
 
 typedef struct PhysicalDevice {
-    const char **extensions;
     size_t extensionCount;
-    
     uint32_t graphicsIndex;
     VkSampleCountFlagBits msaaSamples;
+    
+    const char **extensions;
 } PhysicalDevice;
 
 typedef struct SwapChain {
