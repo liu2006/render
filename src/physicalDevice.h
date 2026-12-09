@@ -53,6 +53,9 @@
 	for (uint32_t i = 0; i < physicalDeviceCount; ++i) {
 	    vkGetPhysicalDeviceProperties(physicalDevices[i], &physicalDeviceProperties);
 	    logMessage(POP_INFO, "Available GPU: [%s]\n", physicalDeviceProperties.deviceName);
+	}
+	for (uint32_t i = 0; i < physicalDeviceCount; ++i) {
+	    vkGetPhysicalDeviceProperties(physicalDevices[i], &physicalDeviceProperties);
 	    if (physicalDeviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) {
 		vulkan->physicalDevice = physicalDevices[i];
 		break;
