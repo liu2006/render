@@ -47,7 +47,7 @@
 	    .enabledLayerCount = 0,
 	    .ppEnabledLayerNames = nullptr,
 	    .enabledExtensionCount = physicalDevice->extensionCount,
-	    .ppEnabledExtensionNames = physicalDevice->extensions,
+	    .ppEnabledExtensionNames = (const char *const *)physicalDevice->extensions,
 	    .pEnabledFeatures = nullptr
 	};
     

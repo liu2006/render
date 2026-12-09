@@ -3,7 +3,7 @@
 
 #if defined(LOG_MESSAGE_IMPLEMENTATION)
     void logMessageImpl(LogLevel level, const char *file, int line, const char *format, ...)
-    {
+     {
 	if (level != POP_ERROR && level != POP_INFO) {
 	    logMessage(POP_ERROR, "Invaild log level\n");
 	    return;

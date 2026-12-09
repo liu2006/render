@@ -15,26 +15,20 @@
 
 int main(int argc, char **argv)
 {
-    if (argc < 2) {
-        logMessage(POP_ERROR, "Usage: %s <shader-file>\n", argv[0]);
-        return 1;
-    }
+    (void)argc;
+    (void)argv;
     Glfw glfw = {};
     Vulkan vulkan = {};
     PhysicalDevice physicalDevice = {};
     SwapChain swapChain = {};
-    Pipeline pipeline = {
-	.filePath = argv[1],
-    };
     Context context = {
 	.glfw = &glfw,
 	.vulkan = &vulkan,
 	.physicalDevice = &physicalDevice,
 	.swapChain = &swapChain,
-	.pipeline = &pipeline
     };
     if (!run(&context)) return 1;
-
+    
     struct timespec startTime, currentTime;
     clock_gettime(CLOCK_MONOTONIC, &startTime);
     while (!glfwWindowShouldClose(glfw.window)) { 

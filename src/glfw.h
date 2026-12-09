@@ -6,6 +6,8 @@
     constexpr uint32_t height = 1080;
     constexpr uint32_t rate = 165;
 
+    void errorCallback(int errorCode, const char *description);
+    void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods);
     bool createWindow(Context *context)
     {
 	Glfw *glfw = context->glfw;
@@ -24,8 +26,8 @@
 
 	glfw->window = glfwCreateWindow(width, height, "vulkan", nullptr, nullptr);
 	if (!glfw->window) {
-	    logMessage(POP_ERROR, "Failed to create GLFW window\n");
 	    glfwTerminate();
+	    logMessage(POP_ERROR, "Failed to create GLFW window\n");
 	    return false;
 	}
 	logMessage(POP_INFO, "Glfw window Created\n");

@@ -2,13 +2,6 @@
 #define L_SWAP_CHAIN_H_
 
 #if defined(SWAP_CHAIN_IMPLEMENTATION)
-    typedef struct SurfaceTask {
-	Vulkan *vulkan;
-	SwapChain *swapChain;
-	VkResult result;
-    } SurfaceTask;
-
-    void *pickSurfaceProperties(void *arg);
     int createSwapChain(Context *context) 
     {
 	Glfw *glfw = context->glfw;
@@ -22,19 +15,6 @@
 	    goto clean;
 	}
 	
-	SurfaceTask surfaceTask = {
-	    .vulkan = vulkan,
-	    .swapChain = swapChain,
-	};
-	pthread_t surfaceThread;
-	bool threadCreated = false;
-	bool joined = false;
-
-	if ((pthread_create(&surfaceThread, nullptr, pickSurfaceProperties, &surfaceTask) != 0)) {
-	    logMessage(POP_ERROR, "Failed to create surface thread\n");
-	    goto clean;
-	}
-	threadCreated = true;
 	VkSurfaceCapabilitiesKHR surfaceCapabilities;
 	vulkan->result = vkGetPhysicalDeviceSurfaceCapabilitiesKHR(vulkan->physicalDevice, 
 							     vulkan->surface, 
@@ -55,16 +35,66 @@
 	if (swapChain->imageCount < surfaceCapabilities.minImageCount) {
 	    swapChain->imageCount = surfaceCapabilities.minImageCount;
 	}
-	if ((pthread_join(surfaceThread, nullptr)) != 0) {
-	    logMessage(POP_ERROR, "Failed to join surface thread\n");
+
+	uint32_t formatCount;
+	vulkan->result = vkGetPhysicalDeviceSurfaceFormatsKHR(vulkan->physicalDevice, 
+							      vulkan->surface,
+							      &formatCount,
+							      nullptr);
+	if (vulkan->result != VK_SUCCESS) {
+	    logMessage(POP_ERROR, "Failed to get surface formats [%d]\n", vulkan->result);
 	    goto clean;
 	}
-	joined = true;
-	
-	if (surfaceTask.result != VK_SUCCESS) {
-	    vulkan->result = surfaceTask.result;
-	    logMessage(POP_ERROR, "Failed to pick surface properties [%d]\n", vulkan->result);
+	VkSurfaceFormatKHR *formats = malloc(sizeof(*formats) * formatCount);
+	if (!formats) {
+	    vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
+	    logMessage(POP_ERROR, "Failed to malloc memory\n");
 	    goto clean;
+	}
+	vulkan->result = vkGetPhysicalDeviceSurfaceFormatsKHR(vulkan->physicalDevice, 
+							      vulkan->surface,
+							      &formatCount, 
+							      formats);
+	if (vulkan->result != VK_SUCCESS) {
+	    logMessage(POP_ERROR, "Failed to get surface formats [%d]\n", vulkan->result);
+	    goto clean;
+	}
+	for (uint32_t i = 0; i < formatCount; ++i) {
+	    if (formats[i].format == VK_FORMAT_B8G8R8A8_SRGB &&
+		formats[i].colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
+		swapChain->format = formats[i];
+		break;
+	    }
+	}
+	uint32_t presentModeCount;
+	vulkan->result = vkGetPhysicalDeviceSurfacePresentModesKHR(vulkan->physicalDevice, 
+								   vulkan->surface, 
+								   &presentModeCount,
+								   nullptr);
+	if (vulkan->result != VK_SUCCESS) {
+	    logMessage(POP_ERROR, "Failed to get surface present modes [%d]\n", vulkan->result);
+	    goto clean;
+	}     
+	VkPresentModeKHR *presentModes = malloc(sizeof(*presentModes) * presentModeCount);
+	if (!presentModes) {
+	    vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
+	    logMessage(POP_ERROR, "Failed to malloc memory\n");
+	    goto clean;
+	}
+	vulkan->result = vkGetPhysicalDeviceSurfacePresentModesKHR(vulkan->physicalDevice, 
+								   vulkan->surface, 
+								   &presentModeCount,
+								   presentModes);
+	if (vulkan->result != VK_SUCCESS) {
+	    logMessage(POP_ERROR, "Failed to get surface present modes [%d]\n", vulkan->result);
+	    goto clean;
+	}
+	uint32_t presentModeIndex;
+	for (uint32_t i = 0; i < presentModeCount; ++i) {
+	    if (presentModes[i] == VK_PRESENT_MODE_FIFO_KHR) {
+		presentModeIndex = i;
+		break;
+	    } 
 	}
 	const VkSwapchainCreateInfoKHR swapChainInfo = {
 	    .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
@@ -72,8 +102,8 @@
 	    .flags = 0,
 	    .surface = vulkan->surface,
 	    .minImageCount = swapChain->imageCount,
-	    .imageFormat = swapChain->formats[swapChain->formatIndex].format,
-	    .imageColorSpace = swapChain->formats[swapChain->formatIndex].colorSpace,
+	    .imageFormat = swapChain->format.format,
+	    .imageColorSpace = swapChain->format.colorSpace,
 	    .imageExtent = swapChain->surfaceExtent,
 	    .imageArrayLayers = 1,
 	    .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
@@ -82,7 +112,7 @@
 	    .pQueueFamilyIndices = nullptr,
 	    .preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR,
 	    .compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
-	    .presentMode = swapChain->presentModes[swapChain->presentModeIndex],
+	    .presentMode = presentModes[presentModeIndex],
 	    .clipped = VK_TRUE,
 	    .oldSwapchain = VK_NULL_HANDLE,
 	};
@@ -105,7 +135,7 @@
 	    .flags = 0,
 	    .image = VK_NULL_HANDLE,
 	    .viewType = VK_IMAGE_VIEW_TYPE_2D,
-	    .format = swapChain->formats[swapChain->formatIndex].format,
+	    .format = swapChain->format.format,
 	    .components = {
 		.r = VK_COMPONENT_SWIZZLE_IDENTITY,
 		.g = VK_COMPONENT_SWIZZLE_IDENTITY,
@@ -139,7 +169,7 @@
 	    .pNext = nullptr,
 	    .flags = 0,
 	    .imageType = VK_IMAGE_TYPE_2D,
-	    .format = swapChain->formats[swapChain->formatIndex].format,
+	    .format = swapChain->format.format,
 	    .extent = { 
 		.width = swapChain->surfaceExtent.width, 
 		.height = swapChain->surfaceExtent.height,
@@ -202,7 +232,7 @@
 	    .flags = 0,
 	    .image = vulkan->msaaImage,
 	    .viewType = VK_IMAGE_VIEW_TYPE_2D,
-	    .format = swapChain->formats[swapChain->formatIndex].format,
+	    .format = swapChain->format.format,
 	    .components = {
 		.r = VK_COMPONENT_SWIZZLE_IDENTITY,
 		.g = VK_COMPONENT_SWIZZLE_IDENTITY,
@@ -224,76 +254,10 @@
 	}
 	vulkan->result = VK_SUCCESS;
  clean:
-	if (threadCreated && !joined) pthread_join(surfaceThread, nullptr);
-	free(swapChain->presentModes);
-	free(swapChain->formats);
+	free(presentModes);
+	free(formats);
 	return vulkan->result; 
     } 
-    
-    void *pickSurfaceProperties(void *arg)
-    {
-	SurfaceTask *surfaceTask = (SurfaceTask *)arg;
-	Vulkan *vulkan = surfaceTask->vulkan;
-	VkResult threadResult = VK_SUCCESS;
-	SwapChain *swapChain = surfaceTask->swapChain;
-	threadResult = vkGetPhysicalDeviceSurfaceFormatsKHR(vulkan->physicalDevice, 
-							vulkan->surface, &swapChain->formatCount, nullptr);
-	if (threadResult != VK_SUCCESS) {
-	    logMessage(POP_ERROR, "Failed to get surface formats [%d]\n", threadResult);
-	    goto clean;
-	} 
-	swapChain->formats = malloc(sizeof(*swapChain->formats) * swapChain->formatCount);
-	if (!swapChain->formats) {
-	    threadResult = VK_ERROR_OUT_OF_HOST_MEMORY;
-	    logMessage(POP_ERROR, "Failed to malloc memory\n");
-	    goto clean;
-	}
-	threadResult = vkGetPhysicalDeviceSurfaceFormatsKHR(vulkan->physicalDevice, 
-							vulkan->surface, &swapChain->formatCount, 
-							swapChain->formats);
-	if (threadResult != VK_SUCCESS) {
-	    logMessage(POP_ERROR, "Failed to get surface formats [%d]\n", threadResult);
-	    goto clean;
-	}
-	for (uint32_t i = 0; i < swapChain->formatCount; ++i) {
-	    if (swapChain->formats[i].format == VK_FORMAT_B8G8R8A8_SRGB &&
-		swapChain->formats[i].colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
-		swapChain->formatIndex = i;
-		break;
-	    }
-	}
-	threadResult = vkGetPhysicalDeviceSurfacePresentModesKHR(vulkan->physicalDevice, 
-							     vulkan->surface, 
-							     &swapChain->presentModeCount,
-							     nullptr);
-	if (threadResult != VK_SUCCESS) {
-	    logMessage(POP_ERROR, "Failed to get surface present modes [%d]\n", threadResult);
-	    goto clean;
-	}     
-	swapChain->presentModes = malloc(sizeof(*swapChain->presentModes) * swapChain->presentModeCount);
-	if (!swapChain->presentModes) {
-	    threadResult = VK_ERROR_OUT_OF_HOST_MEMORY;
-	    logMessage(POP_ERROR, "Failed to malloc memory\n");
-	    goto clean;
-	}
-	threadResult = vkGetPhysicalDeviceSurfacePresentModesKHR(vulkan->physicalDevice, 
-							     vulkan->surface, 
-							     &swapChain->presentModeCount,
-							     swapChain->presentModes);
-	if (threadResult != VK_SUCCESS) {
-	    logMessage(POP_ERROR, "Failed to get surface present modes [%d]\n", threadResult);
-	    goto clean;
-	}     
-	for (uint32_t i = 0; i < swapChain->presentModeCount; ++i) {
-	    if (swapChain->presentModes[i] == VK_PRESENT_MODE_FIFO_KHR) {
-		swapChain->presentModeIndex = i;
-		break;
-	    } 
-	}
- clean:
-	surfaceTask->result = threadResult;
-	return nullptr;
-    }
 #endif
 
 #endif

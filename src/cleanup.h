@@ -6,9 +6,10 @@
 	Glfw *glfw = context->glfw;
 	Vulkan *vulkan = context->vulkan;
 	SwapChain *swapChain = context->swapChain;
+	PhysicalDevice *physicalDevice = context->physicalDevice;
 
 	if (vkDeviceWaitIdle(vulkan->device) != VK_SUCCESS) {
-	    logMessage(POP_ERROR, "Failed to wait for device idle");
+	    logMessage(POP_ERROR, "Failed to wait for device idle\n");
 	}
 	
 	vkDestroyPipeline(vulkan->device, vulkan->graphicsPipeline, nullptr);
@@ -31,9 +32,16 @@
 	}
 	free(vulkan->imageViews);
 	free(vulkan->images);
+	
 	vkDestroySwapchainKHR(vulkan->device, vulkan->swapChain, nullptr);
 	vkDestroyDevice(vulkan->device, nullptr);
 	vkDestroySurfaceKHR(vulkan->instance, vulkan->surface, nullptr);
+
+	for (size_t i = 0; i < physicalDevice->extensionCount; ++i) {
+	    free(physicalDevice->extensions[i]);
+	}
+	free(physicalDevice->extensions);
+	
 	vkDestroyInstance(vulkan->instance, nullptr);
 	if (glfw->initialized) {
 	    if (glfw->window) {

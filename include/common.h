@@ -16,13 +16,15 @@
 #include <stdarg.h>
 #include <pthread.h> 
 #include <stdbool.h>
+#include <unistd.h>
 #include <string.h>
 #include <assert.h>
 #include <time.h>
+#include <errno.h>
 
 typedef enum LogLevel : int8_t {
-    POP_INFO = 0,
-    POP_ERROR = 1
+    POP_INFO,
+    POP_ERROR
 } LogLevel;
 
 typedef struct Glfw {
@@ -62,22 +64,16 @@ typedef struct Vulkan {
 typedef struct PhysicalDevice {
     size_t extensionCount;
     uint32_t graphicsIndex;
-    VkSampleCountFlagBits msaaSamples;
     
-    const char **extensions;
+    VkSampleCountFlagBits msaaSamples;
+    char **extensions;
 } PhysicalDevice;
 
 typedef struct SwapChain {
     VkExtent2D surfaceExtent;
     uint32_t imageCount;
-
-    uint32_t formatCount;
-    uint32_t formatIndex;
-    VkSurfaceFormatKHR *formats;
     
-    uint32_t presentModeCount;
-    uint32_t presentModeIndex;
-    VkPresentModeKHR *presentModes;
+    VkSurfaceFormatKHR format;
 } SwapChain;
 
 typedef struct Vertex {
@@ -85,16 +81,11 @@ typedef struct Vertex {
     float color[3];
 } Vertex;
 
-typedef struct Pipeline {
-    const char *const filePath;
-} Pipeline;
-
 typedef struct Context {
     Glfw *glfw;
     Vulkan *vulkan;
     PhysicalDevice *physicalDevice;
     SwapChain *swapChain;
-    Pipeline *pipeline;
 } Context;
     
 #define logMessage(level, ...)\
@@ -105,8 +96,6 @@ bool run(Context *renderer);
 void cleanup(Context *renderer);
 
 bool createWindow(Context *renderer);
-void errorCallback(int errorCode, const char *description);
-void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods);
 
 int createInstance(Context *renderer);
 

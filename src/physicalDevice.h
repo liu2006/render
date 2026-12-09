@@ -2,13 +2,6 @@
 #define L_PHYSICAL_DEVICE_H_
 
 #if defined(PHYSICAL_DEVICE_IMPLEMENTATION)
-    typedef struct QueueTask {
-	VkResult result;
-	Vulkan *vulkan;
-	PhysicalDevice *physicalDevice;
-    } QueueTask;
-
-    void *findQueueFamily(void *arg);
     int pickPhysicalDevice(Context *context) 
     {
 	Vulkan *vulkan = context->vulkan;
@@ -24,65 +17,75 @@
 	    goto clean;
 	}
 	for (size_t i = 0; i < physicalDevice->extensionCount; ++i) {
-	    physicalDevice->extensions[i] = strdup(requiredExtensions[i]);
+	    size_t length = strlen(requiredExtensions[i]) + 1;
+	    physicalDevice->extensions[i] = malloc(length);
 	    if (!physicalDevice->extensions[i]) {
 		vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
 		logMessage(POP_ERROR, "Failed to malloc memory\n");
 		goto clean;
 	    }
+	    memcpy(physicalDevice->extensions[i], requiredExtensions[i], length);
 	}
+	
 	uint32_t physicalDeviceCount;
-	VkPhysicalDevice *physicalDevices = nullptr;    
 	vulkan->result = vkEnumeratePhysicalDevices(vulkan->instance, &physicalDeviceCount, nullptr);
 	if (vulkan->result != VK_SUCCESS || physicalDeviceCount == 0) {
-	    if (vulkan->result == VK_SUCCESS) vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
-	    logMessage(POP_ERROR, "Physical Device not found\n");
+	    if (vulkan->result == VK_SUCCESS) vulkan->result = VK_ERROR_DEVICE_LOST;
+	    logMessage(POP_ERROR, "Physical Device not found [%d]\n", vulkan->result);
 	    goto clean;
 	}
 	
-	physicalDevices = malloc(sizeof(*physicalDevices) * physicalDeviceCount);
+	VkPhysicalDevice *physicalDevices = malloc(sizeof(*physicalDevices) * physicalDeviceCount);
 	if (!physicalDevices) {
 	    vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
 	    logMessage(POP_ERROR, "Failed to malloc memory\n");
 	    goto clean;
 	}
+	
 	vulkan->result = vkEnumeratePhysicalDevices(vulkan->instance, &physicalDeviceCount, physicalDevices);
 	if (vulkan->result != VK_SUCCESS || physicalDeviceCount == 0) {
-	    if (vulkan->result == VK_SUCCESS) vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
-	    logMessage(POP_ERROR, "Physical Device not found\n");
+	    if (vulkan->result == VK_SUCCESS) vulkan->result = VK_ERROR_DEVICE_LOST;
+	    logMessage(POP_ERROR, "Physical Device not found [%d]\n", vulkan->result);
 	    goto clean;
 	}
 	
 	VkPhysicalDeviceProperties physicalDeviceProperties;
-	bool found = false;
 	for (uint32_t i = 0; i < physicalDeviceCount; ++i) {
 	    vkGetPhysicalDeviceProperties(physicalDevices[i], &physicalDeviceProperties);
 	    logMessage(POP_INFO, "Available GPU: [%s]\n", physicalDeviceProperties.deviceName);
-	    if (!found && physicalDeviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) {
+	    if (physicalDeviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) {
 		vulkan->physicalDevice = physicalDevices[i];
-		found = true;
+		break;
 	    }
 	}
-	if (vulkan->physicalDevice == VK_NULL_HANDLE ) {	
+	if (vulkan->physicalDevice == VK_NULL_HANDLE) {	
 	    vulkan->physicalDevice = physicalDevices[0];
 	}
 	vkGetPhysicalDeviceProperties(vulkan->physicalDevice, &physicalDeviceProperties);
 	logMessage(POP_INFO, "Selected GPU: [%s]\n", physicalDeviceProperties.deviceName);
 
-	QueueTask queueTask = {
-	    .vulkan = vulkan,
-	    .physicalDevice = physicalDevice,
-	};
-	pthread_t queueThread;
-	bool threadCreated = false;
-	bool joined = false;
-
-	if (pthread_create(&queueThread, nullptr, findQueueFamily, &queueTask) != 0) {
-	    vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
-	    logMessage(POP_ERROR, "Failed to create queue thread\n");
+	uint32_t queueFamilyPropertyCount;
+	vkGetPhysicalDeviceQueueFamilyProperties(vulkan->physicalDevice, &queueFamilyPropertyCount, nullptr);
+	VkQueueFamilyProperties *queueFamilyProperties = malloc(sizeof(*queueFamilyProperties) * queueFamilyPropertyCount);
+	if (!queueFamilyProperties) {
+	    vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
+	    logMessage(POP_ERROR, "Failed to malloc memory\n");
 	    goto clean;
 	}
-	threadCreated = true;
+	vkGetPhysicalDeviceQueueFamilyProperties(vulkan->physicalDevice, &queueFamilyPropertyCount, queueFamilyProperties);
+	bool supportGraphics = false;
+	for (uint32_t i = 0; i < queueFamilyPropertyCount; ++i) {
+	    if (queueFamilyProperties[i].queueFlags & VK_QUEUE_GRAPHICS_BIT) {
+		physicalDevice->graphicsIndex = i;
+		supportGraphics = true;
+		break;
+	    }
+	}
+	if (!supportGraphics) {
+	    vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
+	    logMessage(POP_ERROR, "Graphics queue not supported\n");
+	    goto clean;
+	}
 	
 	const VkSampleCountFlagBits sampleCounts[] = {
 	    VK_SAMPLE_COUNT_64_BIT,
@@ -105,13 +108,12 @@
 	logMessage(POP_INFO, "Selected MSAA [x%u] samples\n", physicalDevice->msaaSamples);
 	
 	uint32_t extensionPropertyCount;
-	VkExtensionProperties *extensionProperties = nullptr;
 	vulkan->result = vkEnumerateDeviceExtensionProperties(vulkan->physicalDevice, nullptr, &extensionPropertyCount, nullptr);
 	if (vulkan->result != VK_SUCCESS) {
 	    logMessage(POP_ERROR, "Failed to enumerate device extension properties [%d]\n", vulkan->result);
 	    goto clean;
 	}
-	extensionProperties = malloc(sizeof(*extensionProperties) * extensionPropertyCount);
+	VkExtensionProperties *extensionProperties = malloc(sizeof(*extensionProperties) * extensionPropertyCount);
 	if (!extensionProperties) {
 	    vulkan->result = VK_ERROR_OUT_OF_HOST_MEMORY;
 	    logMessage(POP_ERROR, "Failed to malloc memory\n");
@@ -135,74 +137,17 @@
 		}
 	    }
 	    if (!found) {
-		vulkan->result = VK_ERROR_INITIALIZATION_FAILED;
-		logMessage(POP_ERROR, "Required physical device extension not supported: [%s]\n", requiredExtensions[i]);
+		vulkan->result = VK_ERROR_EXTENSION_NOT_PRESENT;
+		logMessage(POP_ERROR, "Required extension not present: [%s]\n", requiredExtensions[i]);
 		goto clean;
 	    }
 	}
-	
-	if ((pthread_join(queueThread, nullptr)) != 0) {
-	    vulkan->result = VK_ERROR_INITIALIZATION_FAILED; 
-	    logMessage(POP_ERROR, "Failed to join queue thread\n");
-	    goto clean;
-	}
-	joined = true;
-	if (queueTask.result != VK_SUCCESS) {
-	    vulkan->result = queueTask.result;
-	    logMessage(POP_ERROR, "Graphics queue not supported [%d]\n", vulkan->result);
-	    goto clean;
-	}
 	vulkan->result = VK_SUCCESS;
  clean:
-	/* for (size_t i = 0; i < 10; ++i) { */
-	/*     Node *current = hashTables[i].items; */
-	/*     while (current != nullptr) { */
-	/* 	Node *next = current->next; */
-	/* 	free(current); */
-	/* 	current = next; */
-	/*     } */
-	/* } */
-	if (threadCreated && !joined) pthread_join(queueThread, nullptr);
 	free(extensionProperties);
+	free(queueFamilyProperties);
 	free(physicalDevices);
 	return vulkan->result;
-    }
-
-    void *findQueueFamily(void *arg) 
-    {
-	QueueTask *queueTask = (QueueTask *)arg;
-	Vulkan *vulkan = queueTask->vulkan;
-	PhysicalDevice *physicalDevice = queueTask->physicalDevice;
-	VkResult threadResult = queueTask->result;
-
-	uint32_t queueFamilyPropertyCount;
-	VkQueueFamilyProperties *queueFamilyProperties = nullptr;
-
-	vkGetPhysicalDeviceQueueFamilyProperties(vulkan->physicalDevice, &queueFamilyPropertyCount, nullptr);
-	queueFamilyProperties = malloc(sizeof(*queueFamilyProperties) * queueFamilyPropertyCount);
-	if (!queueFamilyProperties) {
-	    threadResult = VK_ERROR_OUT_OF_HOST_MEMORY;
-	    logMessage(POP_ERROR, "Failed to malloc memory\n");
-	    goto clean;
-	}
-	vkGetPhysicalDeviceQueueFamilyProperties(vulkan->physicalDevice, &queueFamilyPropertyCount, queueFamilyProperties);
-	bool supportGraphics = false;
-	for (uint32_t i = 0; i < queueFamilyPropertyCount; ++i) {
-	    if (queueFamilyProperties[i].queueFlags & VK_QUEUE_GRAPHICS_BIT) {
-		physicalDevice->graphicsIndex = i;
-		supportGraphics = true;
-		break;
-	    }
-	}
-	if (!supportGraphics) {
-	    threadResult = VK_ERROR_INITIALIZATION_FAILED;
-	    logMessage(POP_ERROR, "Graphics queue not supported\n");
-	    goto clean;
-	}
- clean:
-	free(queueFamilyProperties);    
-	queueTask->result = threadResult; 
-	return nullptr;
     }
 #endif
     

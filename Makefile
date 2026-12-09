@@ -11,9 +11,12 @@ SRC_DIR := src
 
 SRC := $(wildcard $(SRC_DIR)/*.c)
 OBJ := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRC))
+HEAD := $(wildcard $(SRC_DIR)/*.h)
 TARGET := $(BIN_DIR)/render
 
-$(OBJ_DIR)/%.o : $(SRC_DIR)/%.c | $(OBJ_DIR)
+.DEFAULT_GOAL := $(TARGET)
+
+$(OBJ_DIR)/%.o : $(SRC_DIR)/%.c $(HEAD) | $(OBJ_DIR)
 	$(CC) -o $@ -c $< $(CFLAGS) $(CPPFLAGS)
 
 $(TARGET) : $(OBJ) | $(BIN_DIR)
@@ -25,8 +28,12 @@ $(BIN_DIR):
 $(OBJ_DIR):
 	mkdir -p $@
 
-.PHONY: clean 
+.PHONY: run clean 
+
+run: $(TARGET)
+	./$(TARGET)
 
 clean:
-	rm -r $(BUILD_DIR)
+	rm -rf $(BUILD_DIR)
+
 
