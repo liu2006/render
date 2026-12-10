@@ -1,8 +1,7 @@
 CC := cc
 CFLAGS := -Wall -Wextra -g -O0 -std=c23
-CPPFLAGS := -Isrc -Iinclude -Ivendor/glfw/include -Ivendor/vulkan/x86_64/include
-LDFLAGS := -Lvendor/vulkan/x86_64/lib/VulkanLoader/lib -Lvendor/glfw/lib64
-LDLIBS := -lglfw3 -lvulkan -lm
+CPPFLAGS := -Isrc -Iinclude
+LDLIBS := -lglfw -lvulkan -lm
 
 BUILD_DIR := build
 BIN_DIR := $(BUILD_DIR)/bin
