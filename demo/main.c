@@ -67,7 +67,8 @@ int main(void)
     for (uint32_t i = 0; i < extensionPropertyCount; ++i) {
 	printf("- Supported instance extensions: [%s]\n", extensionProperties[i].extensionName);
     }
-
+    
+    free(extensionProperties);
     /* =================================================================================== */
     
     uint32_t layerPropertyCount;
@@ -80,7 +81,8 @@ int main(void)
     for (uint32_t i = 0; i < layerPropertyCount; ++i) {
 	printf("- Supported instance layer: %s\n", layerProperties[i].layerName);
     }
-
+    
+    free(layerProperties);
     /* =================================================================================== */
 
     const char *const validationLayers[] = { "VK_LAYER_KHRONOS_validation" };
@@ -126,6 +128,7 @@ int main(void)
 	    break;
 	}
     }
+    free(physicalDevices);
     const VkSampleCountFlagBits sampleCount[] = {
 	VK_SAMPLE_COUNT_64_BIT,
 	VK_SAMPLE_COUNT_32_BIT,
@@ -167,6 +170,8 @@ int main(void)
 	    break;
 	}
     }
+    
+    free(queueFamilyProperties);
     
     /* =================================================================================== */
     
@@ -214,7 +219,7 @@ int main(void)
     if (imageCount < surfaceCapabilities.minImageCount)
 	imageCount = surfaceCapabilities.minImageCount;
     if (imageCount > surfaceCapabilities.maxImageCount && surfaceCapabilities.maxImageCount > 0) 
-    	imageCount = surfaceCapabilities.maxImageCount;
+	imageCount = surfaceCapabilities.maxImageCount;
 
     VkExtent2D imageExtent;
     if (surfaceCapabilities.currentExtent.width != UINT32_MAX) {
@@ -252,6 +257,8 @@ int main(void)
 	    break;
 	}
     }
+    free(surfaceFormats);
+    
     const VkSwapchainCreateInfoKHR swapChainInfo = {
 	.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
 	.pNext = nullptr,
@@ -347,7 +354,10 @@ int main(void)
     /* 				  VkCommandBuffer                             commandBuffer, */
     /* 				  VkCommandBufferResetFlags                   flags); */
 
+    
+
     /* =================================================================================== */
+    
     while (!glfwWindowShouldClose(window)) {
 	glfwPollEvents();
     }
