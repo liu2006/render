@@ -14,13 +14,17 @@ constexpr uint32_t desiredImageCount = 2;
 
 void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
 
-int main(void)
+int main(int argc, char **argv)
 {
+    /* =================================================================================== */
+
+    (void)argc;
+    (void)argv;
+    
     /* =================================================================================== */
     
     assert(glfwInit() == GLFW_TRUE);
     glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
-    glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
     glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
     GLFWwindow *window = glfwCreateWindow(width, height, "vulkan", nullptr, nullptr); 
     assert(window);
@@ -54,37 +58,10 @@ int main(void)
     
     uint32_t glfwExtensionCount;
     const char **glfwExtensions = glfwGetRequiredInstanceExtensions(&glfwExtensionCount);
-    printf("- Required GLFW extension: [%s]\n", *glfwExtensions);
+    printf("- Required vulkan instance extension: [%s]\n", *glfwExtensions);
 
-    uint32_t extensionPropertyCount;
-    result = vkEnumerateInstanceExtensionProperties(nullptr, &extensionPropertyCount, nullptr);
-    assert(result == VK_SUCCESS);
-
-    VkExtensionProperties *extensionProperties = malloc(sizeof(*extensionProperties) * extensionPropertyCount);
-    result = vkEnumerateInstanceExtensionProperties(nullptr, &extensionPropertyCount, extensionProperties);
-    assert(result == VK_SUCCESS);
-    
-    for (uint32_t i = 0; i < extensionPropertyCount; ++i) {
-	printf("- Supported instance extensions: [%s]\n", extensionProperties[i].extensionName);
-    }
-    
-    free(extensionProperties);
     /* =================================================================================== */
     
-    uint32_t layerPropertyCount;
-    result = vkEnumerateInstanceLayerProperties(&layerPropertyCount, nullptr);
-    assert(result == VK_SUCCESS);
-    VkLayerProperties *layerProperties = malloc(sizeof(*layerProperties) * layerPropertyCount);
-    result = vkEnumerateInstanceLayerProperties(&layerPropertyCount, layerProperties);
-    assert(result == VK_SUCCESS);
-    assert(layerProperties);
-    for (uint32_t i = 0; i < layerPropertyCount; ++i) {
-	printf("- Supported instance layer: %s\n", layerProperties[i].layerName);
-    }
-    
-    free(layerProperties);
-    /* =================================================================================== */
-
     const char *const validationLayers[] = { "VK_LAYER_KHRONOS_validation" };
     const VkInstanceCreateInfo instanceInfo = {
 	.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
@@ -163,14 +140,14 @@ int main(void)
 	queueFamilyProperties[i].queueFamilyProperties = (VkQueueFamilyProperties){};	
     }
     vkGetPhysicalDeviceQueueFamilyProperties2(physicalDevice, &queueFamilyPropertyCount, queueFamilyProperties);
-    uint32_t graphicsQueueIndex;
+    uint32_t graphicsQueueIndex = UINT32_MAX;
     for (uint32_t i = 0; i < queueFamilyPropertyCount; ++i) {
 	if (queueFamilyProperties[i].queueFamilyProperties.queueFlags & VK_QUEUE_GRAPHICS_BIT) {
 	    graphicsQueueIndex = i;
 	    break;
 	}
     }
-    
+    assert(graphicsQueueIndex != UINT32_MAX);
     free(queueFamilyProperties);
     
     /* =================================================================================== */
@@ -323,7 +300,7 @@ int main(void)
 	result = vkCreateImageView(device, &imageViewInfo, nullptr, &imageViews[i]);
 	assert(result == VK_SUCCESS);
     }
-    
+
     /* =================================================================================== */
 
     VkCommandPool commandPool = VK_NULL_HANDLE;
@@ -357,6 +334,33 @@ int main(void)
     
 
     /* =================================================================================== */
+    VkImage colorImage = VK_NULL_HANDLE;
+    const VkImageCreateInfo colorImageInfo = {
+	.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+	.imageType = VK_IMAGE_TYPE_2D,
+	.format = surfaceFormat.format,
+	.extent = {
+	    .width = imageExtent.width,
+	    .height = imageExtent.height,
+	    .depth = 1
+	},
+	.mipLevels = 1,
+	.arrayLayers = 1,
+	.samples = msaaSamples,
+	.tiling = VK_IMAGE_TILING_OPTIMAL,
+	.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT,
+	.sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+	.queueFamilyIndexCount = 0,
+	.pQueueFamilyIndices = nullptr,
+	.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED
+    };
+    result = vkCreateImage(device, &colorImageInfo, nullptr, &colorImage);
+    assert(result == VK_SUCCESS);
+
+
+    /* =================================================================================== */
     
     while (!glfwWindowShouldClose(window)) {
 	glfwPollEvents();
@@ -364,6 +368,7 @@ int main(void)
 
     //===================================================================================
 
+    vkDestroyImage(device, colorImage, nullptr);
     vkFreeCommandBuffers(device, commandPool, framesInFlight, commandBuffers);
     vkDestroyCommandPool(device, commandPool, nullptr);
     for (uint32_t i = 0; i < actualImageCount; ++i) {

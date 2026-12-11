@@ -1,5 +1,5 @@
 CC := cc
-CFLAGS := -Wall -Wextra -Wpedantic -ggdb3 -O0 -std=c23
+CFLAGS := -Wall -Wextra -g -O0 -std=c23
 CPPFLAGS := -Iinclude
 LDLIBS := -lsqlite3
 

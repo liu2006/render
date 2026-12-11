@@ -9,16 +9,16 @@ OBJ_DIR := $(BUILD_DIR)/obj
 SRC_DIR := src
 
 SRC := $(wildcard $(SRC_DIR)/*.c)
-OBJ := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRC))
+OBJS := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRC))
 HEAD := $(wildcard $(SRC_DIR)/*.h)
 TARGET := $(BIN_DIR)/render
 
 .DEFAULT_GOAL := $(TARGET)
 
 $(OBJ_DIR)/%.o : $(SRC_DIR)/%.c $(HEAD) | $(OBJ_DIR)
-	$(CC) -o $@ -c $< $(CFLAGS) $(CPPFLAGS)
+	$(COMPILE.c) $(OUTPUT_OPTION) $<
 
-$(TARGET) : $(OBJ) | $(BIN_DIR)
+$(TARGET) : $(OBJS) | $(BIN_DIR)
 	$(CC) -o $@ $^ $(LDFLAGS) $(LDLIBS)
 
 $(BIN_DIR): 

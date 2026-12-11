@@ -2,23 +2,32 @@ CC := cc
 CFLAGS := -Wall -Wextra -g -O0 -std=c23
 LDLIBS := -lvulkan -lglfw
 
-TARGET := main
+BUILD_DIR := build
+BIN_DIR := $(BUILD_DIR)/bin
+OBJ_DIR := $(BUILD_DIR)/objects
+SRC_DIR := src
+SRC := $(wildcard $(SRC_DIR)/*.c) 
+OBJS := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRC))
+TARGET := $(BIN_DIR)/demo
 
 .DEFAULT_GOAL := $(TARGET)
 
-OBJS := $(patsubst %.c,%.o,$(wildcard *.c))
-
-%.o : %.c
+$(OBJ_DIR)/%.o : $(SRC_DIR)/%.c | $(OBJ_DIR)
 	$(COMPILE.c) $(OUTPUT_OPTION) $<
 
-$(TARGET) : $(OBJS)
+$(TARGET) : $(OBJS) | $(BIN_DIR)
 	$(CC) -o $@ $^ $(LDLIBS)
+
+$(OBJ_DIR):
+	mkdir -p $@
+$(BIN_DIR):
+	mkdir -p $@
 
 .PHONY: run clean
 
-clean:
-	rm -rf $(TARGET) $(OBJS)
-
 run: $(TARGET)
 	./$(TARGET)
+
+clean:
+	rm -rf $(BUILD_DIR)
 
