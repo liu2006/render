@@ -18,8 +18,10 @@ int main(int argc, char **argv)
 {
     /* =================================================================================== */
 
-    (void)argc;
-    (void)argv;
+    if (argc != 2) {
+	fprintf(stderr, "Usage: %s <shader-file>\n", argv[0]);
+	return 1;
+    }
     
     /* =================================================================================== */
     
@@ -416,13 +418,88 @@ int main(int argc, char **argv)
     imageViewInfo.image = colorImage;
     result = vkCreateImageView(device, &imageViewInfo, nullptr, &colorImageView);
     assert(result == VK_SUCCESS);
+
     /* =================================================================================== */
+
+    VkPipeline graphicsPipeline = VK_NULL_HANDLE;
+    VkShaderModule shaderModule = VK_NULL_HANDLE;
+
+    FILE *shaderFile = fopen(argv[1], "rb");
+    assert(shaderFile);
+    assert(fseek(shaderFile, 0, SEEK_END) == 0);
+    long position = ftell(shaderFile);
+    assert(position != -1);
+    size_t codeSize = (size_t)position;
+    assert(fseek(shaderFile, 0, SEEK_SET) == 0);
+
+    uint32_t *shaderCode = malloc(codeSize);
+    assert(shaderCode);
+
+    assert(fread(shaderCode, sizeof(*shaderCode), codeSize / sizeof(*shaderCode), shaderFile)
+	== codeSize / sizeof(*shaderCode));
     
+    const VkShaderModuleCreateInfo shaderModuleInfo = {
+	.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+	.codeSize = codeSize,
+	.pCode = shaderCode
+    };
+    result = vkCreateShaderModule(device, &shaderModuleInfo, nullptr, &shaderModule);
+    assert(result == VK_SUCCESS);
+    
+    const VkPipelineShaderStageCreateInfo vertexStageInfo = {
+	.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+	.stage = VK_SHADER_STAGE_VERTEX_BIT,
+	.module = shaderModule,
+	.pName = "vertMain",
+	.pSpecializationInfo = nullptr
+    };
+    const VkPipelineShaderStageCreateInfo fragShaderStageInfo = {
+	.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+	.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
+	.module = shaderModule,
+	.pName = "fragMain",
+	.pSpecializationInfo = nullptr
+    };
+    VkPipelineShaderStageCreateInfo shaderStages[] = { vertexStageInfo, fragShaderStageInfo };
+
+/*     const VkGraphicsPipelineCreateInfo graphicsPipelineInfo = { */
+/* 	.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO, */
+/* 	.pNext = nullptr, */
+/* 	.flags = 0, */
+/* 	.stageCount = sizeof(shaderStages) / sizeof(*shaderStages), */
+/* 	.pStages = shaderStages, */
+/* 	const VkPipelineVertexInputStateCreateInfo*      pVertexInputState; */
+/* 	const VkPipelineInputAssemblyStateCreateInfo*    pInputAssemblyState; */
+/* 	const VkPipelineTessellationStateCreateInfo*     pTessellationState; */
+/* 	const VkPipelineViewportStateCreateInfo*         pViewportState; */
+/* 	const VkPipelineRasterizationStateCreateInfo*    pRasterizationState; */
+/* 	const VkPipelineMultisampleStateCreateInfo*      pMultisampleState; */
+/* 	const VkPipelineDepthStencilStateCreateInfo*     pDepthStencilState; */
+/* 	const VkPipelineColorBlendStateCreateInfo*       pColorBlendState; */
+/* 	const VkPipelineDynamicStateCreateInfo*          pDynamicState; */
+/* 	VkPipelineLayout                                 layout; */
+/* 	VkRenderPass                                     renderPass; */
+/* 	uint32_t                                         subpass; */
+/* 	VkPipeline                                       basePipelineHandle; */
+/* 	int32_t                                          basePipelineIndex; */
+/*     }; */
+/*     result = vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &graphicsPipelineInfo, nullptr, graphicsPipeline); */
+/* assert(result == VK_SUCCESS); */
+    
+    /* =================================================================================== */
     while (!glfwWindowShouldClose(window)) {
 	glfwPollEvents();
     }
 
     //===================================================================================
+
+    vkDestroyShaderModule(device, shaderModule, nullptr);
     
     vkDestroyImageView(device, colorImageView, nullptr);
     vkDestroyImage(device, colorImage, nullptr);
