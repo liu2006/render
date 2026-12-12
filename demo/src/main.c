@@ -152,6 +152,9 @@ int main(int argc, char **argv)
     
     /* =================================================================================== */
     
+    VkDevice device = VK_NULL_HANDLE;
+    VkQueue graphicsQueue = VK_NULL_HANDLE;
+    
     float graphicsQueuePriorities = 1.0f;
     const VkDeviceQueueCreateInfo queueInfo = {
 	.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
@@ -175,20 +178,19 @@ int main(int argc, char **argv)
 	.pEnabledFeatures = nullptr
     };
     
-    VkDevice device = VK_NULL_HANDLE;
     result = vkCreateDevice(physicalDevice, &deviceInfo, nullptr, &device);
     assert(result == VK_SUCCESS);
     
-    VkQueue graphicsQueue = VK_NULL_HANDLE;
     vkGetDeviceQueue(device, graphicsQueueIndex, 0, &graphicsQueue);
     
     /* =================================================================================== */
 
     VkSurfaceKHR surface = VK_NULL_HANDLE;
+    VkSwapchainKHR swapChain = VK_NULL_HANDLE;
+    
     result = glfwCreateWindowSurface(instance, window, nullptr, &surface);
     assert(result == VK_SUCCESS);
 
-    VkSwapchainKHR swapChain = VK_NULL_HANDLE;
     VkSurfaceCapabilitiesKHR surfaceCapabilities;
     result = vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface, &surfaceCapabilities);
     assert(result == VK_SUCCESS);
@@ -293,6 +295,7 @@ int main(int argc, char **argv)
 	    .layerCount = 1
 	}
     };
+    
     VkImageView *imageViews = malloc(sizeof(*imageViews) * actualImageCount);
     assert(imageViews);
     for (uint32_t i = 0; i < actualImageCount; ++i) {
@@ -335,6 +338,9 @@ int main(int argc, char **argv)
 
     /* =================================================================================== */
     VkImage colorImage = VK_NULL_HANDLE;
+    VkImageView colorImageView = VK_NULL_HANDLE;
+    VkDeviceMemory colorImageMemory = VK_NULL_HANDLE;
+    
     const VkImageCreateInfo colorImageInfo = {
 	.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
 	.pNext = nullptr,
@@ -356,10 +362,60 @@ int main(int argc, char **argv)
 	.pQueueFamilyIndices = nullptr,
 	.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED
     };
+    
     result = vkCreateImage(device, &colorImageInfo, nullptr, &colorImage);
     assert(result == VK_SUCCESS);
 
+    const VkImageMemoryRequirementsInfo2 imageRequirementsInfo = {
+	.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_REQUIREMENTS_INFO_2,
+	.pNext = nullptr,
+	.image = colorImage
+    };
 
+    VkMemoryRequirements2 memoryRequirements = {
+	.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2,
+	.pNext = nullptr,
+	.memoryRequirements = {}
+    };
+
+    vkGetImageMemoryRequirements2(device, &imageRequirementsInfo, &memoryRequirements);
+    
+    VkPhysicalDeviceMemoryProperties2 memoryProperties = {
+	.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2,
+	.pNext = nullptr,
+	.memoryProperties = {}
+    };
+    
+    vkGetPhysicalDeviceMemoryProperties2(physicalDevice, &memoryProperties);
+    
+    uint32_t memoryIndex = UINT32_MAX;
+    for (uint32_t i = 0; i < memoryProperties.memoryProperties.memoryTypeCount; ++i) {
+	if (!(memoryRequirements.memoryRequirements.memoryTypeBits & (1 << i)))
+	    continue;
+	if (memoryProperties.memoryProperties.memoryTypes[i].propertyFlags &
+	    VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT) {
+	    memoryIndex = i;
+	    break;
+	}
+    }
+    assert(memoryIndex != UINT32_MAX);
+    
+    const VkMemoryAllocateInfo allocateInfo = {
+	.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
+	.pNext = nullptr,
+	.allocationSize = memoryRequirements.memoryRequirements.size,
+	.memoryTypeIndex = memoryIndex
+    };
+    
+    result = vkAllocateMemory(device, &allocateInfo, nullptr, &colorImageMemory);
+    assert(result == VK_SUCCESS);
+    
+    result = vkBindImageMemory(device, colorImage, colorImageMemory, 0);
+    assert(result == VK_SUCCESS);
+
+    imageViewInfo.image = colorImage;
+    result = vkCreateImageView(device, &imageViewInfo, nullptr, &colorImageView);
+    assert(result == VK_SUCCESS);
     /* =================================================================================== */
     
     while (!glfwWindowShouldClose(window)) {
@@ -367,14 +423,20 @@ int main(int argc, char **argv)
     }
 
     //===================================================================================
-
+    
+    vkDestroyImageView(device, colorImageView, nullptr);
     vkDestroyImage(device, colorImage, nullptr);
+    vkFreeMemory(device, colorImageMemory, nullptr);
+
     vkFreeCommandBuffers(device, commandPool, framesInFlight, commandBuffers);
     vkDestroyCommandPool(device, commandPool, nullptr);
+    
     for (uint32_t i = 0; i < actualImageCount; ++i) {
 	vkDestroyImageView(device, imageViews[i], nullptr);
     }
+    free(imageViews);
     vkDestroySwapchainKHR(device, swapChain, nullptr);
+    
     vkDestroyDevice(device, nullptr);
     vkDestroySurfaceKHR(instance, surface, nullptr);
     vkDestroyInstance(instance, nullptr);
