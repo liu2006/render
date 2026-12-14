@@ -7,6 +7,11 @@
 
 #define _POSIX_C_SOURCE 200809L
 
+typedef struct Vertex {
+    float position[3];
+    float color[3];
+} Vertex;
+    
 constexpr int width = 1920;
 constexpr int height = 1080;
 constexpr uint32_t framesInFlight = 2;
@@ -26,7 +31,7 @@ int main(int argc, char **argv)
     /* =================================================================================== */
     
     assert(glfwInit() == GLFW_TRUE);
-    glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
+    glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
     glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
     GLFWwindow *window = glfwCreateWindow(width, height, "vulkan", nullptr, nullptr); 
     assert(window);
@@ -167,9 +172,23 @@ int main(int argc, char **argv)
 	.pQueuePriorities = &graphicsQueuePriorities
     };
     const char *const deviceExtensions[] = { "VK_KHR_swapchain" };
+
+    VkPhysicalDeviceVulkan13Features vulkan13Features = {
+	.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
+	.pNext = nullptr,
+	.dynamicRendering = VK_TRUE
+    };
+
+    const VkPhysicalDeviceFeatures2 deviceFeatures = {
+	.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
+	.pNext = &vulkan13Features,
+	.features = {
+	    .sampleRateShading = VK_TRUE
+	}
+    };
     const VkDeviceCreateInfo deviceInfo = {
 	.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
-	.pNext = nullptr,
+	.pNext = &deviceFeatures,
 	.flags = 0,
 	.queueCreateInfoCount = 1,
 	.pQueueCreateInfos = &queueInfo,
@@ -274,8 +293,6 @@ int main(int argc, char **argv)
     result = vkGetSwapchainImagesKHR(device, swapChain, &actualImageCount, images);
     assert(result == VK_SUCCESS);
     
-    /* =================================================================================== */
-    
     VkImageViewCreateInfo imageViewInfo = {
 	.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
 	.pNext = nullptr,
@@ -308,36 +325,33 @@ int main(int argc, char **argv)
 
     /* =================================================================================== */
 
-    VkCommandPool commandPool = VK_NULL_HANDLE;
-    const VkCommandPoolCreateInfo commandPoolInfo = {
-	.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
+    /* typedef struct VkMemoryRequirements { */
+    /* 	VkDeviceSize    size; */
+    /* 	VkDeviceSize    alignment; */
+    /* 	uint32_t        memoryTypeBits; */
+    /* } VkMemoryRequirements; */
+
+    VkMemoryRequirements2 memoryRequirements = {
+	.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2,
 	.pNext = nullptr,
-	.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT,
-	.queueFamilyIndex = graphicsQueueIndex
+	.memoryRequirements = {}
     };
-    result = vkCreateCommandPool(device, &commandPoolInfo, nullptr, &commandPool);
-    assert(result == VK_SUCCESS);
     
-    VkCommandBuffer *commandBuffers = malloc(sizeof(*commandBuffers) * framesInFlight);
-    assert(commandBuffers);
-    const VkCommandBufferAllocateInfo commandBufferInfo = {
-	.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
+    /* struct VkPhysicalDeviceMemoryProperties { */
+    /*     uint32_t        memoryTypeCount; */
+    /*     VkMemoryType    memoryTypes[VK_MAX_MEMORY_TYPES]; */
+    /*     uint32_t        memoryHeapCount; */
+    /*     VkMemoryHeap    memoryHeaps[VK_MAX_MEMORY_HEAPS]; */
+    /* } VkPhysicalDeviceMemoryProperties; */
+        
+    VkPhysicalDeviceMemoryProperties2 memoryProperties = {
+	.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2,
 	.pNext = nullptr,
-	.commandPool = commandPool,
-	.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
-	.commandBufferCount = framesInFlight,
+	.memoryProperties = {}
     };
-    result = vkAllocateCommandBuffers(device, &commandBufferInfo, commandBuffers);
-    assert(result == VK_SUCCESS);
-
-    /* =================================================================================== */
-
-    /* VkResult vkResetCommandBuffer( */
-    /* 				  VkCommandBuffer                             commandBuffer, */
-    /* 				  VkCommandBufferResetFlags                   flags); */
-
     
-
+    uint32_t memoryIndex = UINT32_MAX;
+    
     /* =================================================================================== */
     VkImage colorImage = VK_NULL_HANDLE;
     VkImageView colorImageView = VK_NULL_HANDLE;
@@ -368,29 +382,16 @@ int main(int argc, char **argv)
     result = vkCreateImage(device, &colorImageInfo, nullptr, &colorImage);
     assert(result == VK_SUCCESS);
 
-    const VkImageMemoryRequirementsInfo2 imageRequirementsInfo = {
+    const VkImageMemoryRequirementsInfo2 imageRequirements = {
 	.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_REQUIREMENTS_INFO_2,
 	.pNext = nullptr,
 	.image = colorImage
     };
 
-    VkMemoryRequirements2 memoryRequirements = {
-	.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2,
-	.pNext = nullptr,
-	.memoryRequirements = {}
-    };
-
-    vkGetImageMemoryRequirements2(device, &imageRequirementsInfo, &memoryRequirements);
-    
-    VkPhysicalDeviceMemoryProperties2 memoryProperties = {
-	.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2,
-	.pNext = nullptr,
-	.memoryProperties = {}
-    };
+    vkGetImageMemoryRequirements2(device, &imageRequirements, &memoryRequirements);
     
     vkGetPhysicalDeviceMemoryProperties2(physicalDevice, &memoryProperties);
     
-    uint32_t memoryIndex = UINT32_MAX;
     for (uint32_t i = 0; i < memoryProperties.memoryProperties.memoryTypeCount; ++i) {
 	if (!(memoryRequirements.memoryRequirements.memoryTypeBits & (1 << i)))
 	    continue;
@@ -411,18 +412,120 @@ int main(int argc, char **argv)
     
     result = vkAllocateMemory(device, &allocateInfo, nullptr, &colorImageMemory);
     assert(result == VK_SUCCESS);
-    
-    result = vkBindImageMemory(device, colorImage, colorImageMemory, 0);
-    assert(result == VK_SUCCESS);
 
+    const VkBindImageMemoryInfo imageBindInfo = {
+	.sType = VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_INFO,
+	.pNext = nullptr,
+	.image = colorImage,
+	.memory = colorImageMemory,
+	.memoryOffset = 0,
+    };
+    result = vkBindImageMemory2(device, 1, &imageBindInfo);
+    assert(result == VK_SUCCESS);
+    
     imageViewInfo.image = colorImage;
     result = vkCreateImageView(device, &imageViewInfo, nullptr, &colorImageView);
     assert(result == VK_SUCCESS);
 
     /* =================================================================================== */
 
+    VkCommandPool commandPool = VK_NULL_HANDLE;
+    const VkCommandPoolCreateInfo commandPoolInfo = {
+	.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT,
+	.queueFamilyIndex = graphicsQueueIndex
+    };
+    result = vkCreateCommandPool(device, &commandPoolInfo, nullptr, &commandPool);
+    assert(result == VK_SUCCESS);
+    
+    VkCommandBuffer *commandBuffers = malloc(sizeof(*commandBuffers) * framesInFlight);
+    assert(commandBuffers);
+    const VkCommandBufferAllocateInfo commandBufferInfo = {
+	.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
+	.pNext = nullptr,
+	.commandPool = commandPool,
+	.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
+	.commandBufferCount = framesInFlight,
+    };
+    result = vkAllocateCommandBuffers(device, &commandBufferInfo, commandBuffers);
+    assert(result == VK_SUCCESS);
+    
+    /* =================================================================================== */
+    
+    /* VkResult vkResetCommandBuffer( */
+    /* 				  VkCommandBuffer                             commandBuffer, */
+    /* 				  VkCommandBufferResetFlags                   flags); */
+
+    /* =================================================================================== */    
+    VkBuffer stagingBuffer = VK_NULL_HANDLE;
+    VkDeviceMemory stagingBufferMemory = VK_NULL_HANDLE;
+
+    Vertex vertices[] = {
+	{ .position = { -0.5f, -0.5f, 0.0f }, .color = { 1.0f, 0.0f, 0.0f } },
+	{ .position = { 0.5f, -0.5f, 0.0f }, .color = { 0.0f, 1.0f, 0.0f } },
+	{ .position = { 0.5f, 0.5f, 0.0f }, .color = { 0.0f, 0.0f, 1.0f } },
+	{ .position = { -0.5f, 0.5f, 0.0f }, .color = { 0.3f, 0.7f, 0.5f } },
+    };
+
+    const VkBufferCreateInfo stagingBufferInfo = {
+	.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+	.size = sizeof(vertices),
+	.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+	.sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+	.queueFamilyIndexCount = 0,
+	.pQueueFamilyIndices = nullptr
+    };
+    result = vkCreateBuffer(device, &stagingBufferInfo, nullptr, &stagingBuffer);
+    assert(result == VK_SUCCESS);
+    
+    const VkBufferMemoryRequirementsInfo2 stagingBufferRequirements = {
+	.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_REQUIREMENTS_INFO_2,
+	.pNext = nullptr,
+	.buffer = stagingBuffer
+    };
+    vkGetBufferMemoryRequirements2(device, &stagingBufferRequirements, &memoryRequirements);
+
+    vkGetPhysicalDeviceMemoryProperties2(physicalDevice, &memoryProperties);
+
+    memoryIndex = UINT32_MAX;
+    for (uint32_t i = 0; i < memoryProperties.memoryProperties.memoryTypeCount; ++i) {
+	if (!(memoryRequirements.memoryRequirements.memoryTypeBits & (1 << i)))
+	    continue;
+	if (memoryProperties.memoryProperties.memoryTypes[i].propertyFlags & (
+	    VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+	    VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) {
+	    memoryIndex = i;
+	    break;
+	}
+    }
+    assert(memoryIndex != UINT32_MAX);
+    
+    const VkMemoryAllocateInfo stagingMemoryAllocateInfo = {
+	.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
+	.pNext = nullptr,
+	.allocationSize = memoryRequirements.memoryRequirements.size,
+	.memoryTypeIndex = memoryIndex
+    };
+    result = vkAllocateMemory(device, &stagingMemoryAllocateInfo, nullptr, &stagingBufferMemory);
+    const VkBindBufferMemoryInfo stagingBufferBindInfo = {
+	.sType = VK_STRUCTURE_TYPE_BIND_BUFFER_MEMORY_INFO,
+	.pNext = nullptr,
+	.buffer = stagingBuffer,
+	.memory = stagingBufferMemory,
+	.memoryOffset = 0
+    };
+    result = vkBindBufferMemory2(device, 1, &stagingBufferBindInfo);
+    assert(result == VK_SUCCESS);
+    
+    
+    /* =================================================================================== */
+
     VkPipeline graphicsPipeline = VK_NULL_HANDLE;
     VkShaderModule shaderModule = VK_NULL_HANDLE;
+    VkPipelineLayout pipelineLayout = VK_NULL_HANDLE;
 
     FILE *shaderFile = fopen(argv[1], "rb");
     assert(shaderFile);
@@ -468,50 +571,193 @@ int main(int argc, char **argv)
     };
     VkPipelineShaderStageCreateInfo shaderStages[] = { vertexStageInfo, fragShaderStageInfo };
 
-/*     const VkGraphicsPipelineCreateInfo graphicsPipelineInfo = { */
-/* 	.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO, */
-/* 	.pNext = nullptr, */
-/* 	.flags = 0, */
-/* 	.stageCount = sizeof(shaderStages) / sizeof(*shaderStages), */
-/* 	.pStages = shaderStages, */
-/* 	const VkPipelineVertexInputStateCreateInfo*      pVertexInputState; */
-/* 	const VkPipelineInputAssemblyStateCreateInfo*    pInputAssemblyState; */
-/* 	const VkPipelineTessellationStateCreateInfo*     pTessellationState; */
-/* 	const VkPipelineViewportStateCreateInfo*         pViewportState; */
-/* 	const VkPipelineRasterizationStateCreateInfo*    pRasterizationState; */
-/* 	const VkPipelineMultisampleStateCreateInfo*      pMultisampleState; */
-/* 	const VkPipelineDepthStencilStateCreateInfo*     pDepthStencilState; */
-/* 	const VkPipelineColorBlendStateCreateInfo*       pColorBlendState; */
-/* 	const VkPipelineDynamicStateCreateInfo*          pDynamicState; */
-/* 	VkPipelineLayout                                 layout; */
-/* 	VkRenderPass                                     renderPass; */
-/* 	uint32_t                                         subpass; */
-/* 	VkPipeline                                       basePipelineHandle; */
-/* 	int32_t                                          basePipelineIndex; */
-/*     }; */
-/*     result = vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &graphicsPipelineInfo, nullptr, graphicsPipeline); */
-/* assert(result == VK_SUCCESS); */
+    const VkVertexInputBindingDescription vertexBinding = {
+	.binding = 0,
+	.stride = sizeof(Vertex),
+	.inputRate = VK_VERTEX_INPUT_RATE_VERTEX
+    };
+    const VkVertexInputAttributeDescription vertexAttribute[] = {
+	{
+	    .location = 0,
+	    .binding = 0,
+	    .format = VK_FORMAT_R32G32B32_SFLOAT,
+	    .offset = offsetof(Vertex, position),
+	},
+	{
+	    .location = 1,
+	    .binding = 0,
+	    .format = VK_FORMAT_R32G32B32_SFLOAT,
+	    .offset = offsetof(Vertex, color),
+	}
+    };
+    const VkPipelineVertexInputStateCreateInfo vertexInputInfo = {
+	.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+	.vertexBindingDescriptionCount = 1,
+	.pVertexBindingDescriptions = &vertexBinding,
+	.vertexAttributeDescriptionCount = 2,
+	.pVertexAttributeDescriptions = vertexAttribute
+    };
+    const VkPipelineInputAssemblyStateCreateInfo assemblyInfo = {
+	.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+	.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST,
+	.primitiveRestartEnable = VK_FALSE
+    };
+    const VkPipelineViewportStateCreateInfo viewportInfo = {
+	.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+	.viewportCount = 1,
+	.pViewports = nullptr,
+	.scissorCount = 1,
+	.pScissors = nullptr
+    };
+    const VkPipelineRasterizationStateCreateInfo rasterizationInfo = {
+	.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+	.depthClampEnable = VK_FALSE,
+	.rasterizerDiscardEnable = VK_FALSE,
+	.polygonMode = VK_POLYGON_MODE_FILL,
+	.cullMode = VK_CULL_MODE_BACK_BIT,
+	.frontFace = VK_FRONT_FACE_CLOCKWISE,
+	.depthBiasEnable = VK_FALSE,
+	.depthBiasConstantFactor = 0.0f,
+	.depthBiasClamp = 0.0f,
+	.depthBiasSlopeFactor = 0.0f,
+	.lineWidth = 1.0f
+    };
+    VkSampleMask sampleMask = 0xFFFFFFFF;
+    const VkPipelineMultisampleStateCreateInfo multiSampleInfo = {
+	.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+	.rasterizationSamples = msaaSamples,
+	.sampleShadingEnable = VK_TRUE,
+	.minSampleShading = 1.0f,
+	.pSampleMask = &sampleMask,
+	.alphaToCoverageEnable = VK_FALSE,
+	.alphaToOneEnable = VK_FALSE,
+    };
+    const VkPipelineColorBlendAttachmentState colorBlendAttachment = {
+	.blendEnable = VK_TRUE,
+	.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_COLOR,
+	.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_COLOR,
+	.colorBlendOp = VK_BLEND_OP_ADD,
+	.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE,
+	.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_COLOR,
+	.alphaBlendOp = VK_BLEND_OP_ADD,
+	.colorWriteMask = (VkColorComponentFlags){
+	    VK_COLOR_COMPONENT_R_BIT |
+	    VK_COLOR_COMPONENT_G_BIT |
+	    VK_COLOR_COMPONENT_B_BIT |
+	    VK_COLOR_COMPONENT_A_BIT
+	}
+    };
+    const VkPipelineColorBlendStateCreateInfo colorBlendInfo = {
+	.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+	.logicOpEnable = VK_FALSE,
+	.logicOp = VK_LOGIC_OP_COPY,
+	.attachmentCount = 1,
+	.pAttachments = &colorBlendAttachment,
+	.blendConstants = { 0.5f, 0.5f, 0.5f, 1.0f }
+    };
+    const VkDynamicState dynamicStates[] = {
+    	VK_DYNAMIC_STATE_VIEWPORT,
+	VK_DYNAMIC_STATE_SCISSOR
+    };
+    const VkPipelineDynamicStateCreateInfo dynamicInfo = {
+	.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+	.dynamicStateCount = sizeof(dynamicStates) / sizeof(*dynamicStates),
+	.pDynamicStates = dynamicStates
+    };
+    const VkPipelineLayoutCreateInfo layoutInfo = {
+	.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+	.setLayoutCount = 0,
+	.pSetLayouts = nullptr,
+	.pushConstantRangeCount = 0,
+	.pPushConstantRanges = nullptr
+    };
+    result = vkCreatePipelineLayout(device, &layoutInfo, nullptr, &pipelineLayout);
+    assert(result == VK_SUCCESS);
+    const VkPipelineRenderingCreateInfo renderingInfo = {
+	.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO,
+	.pNext = nullptr,
+	.viewMask = 0,
+	.colorAttachmentCount = 1,
+	.pColorAttachmentFormats = &surfaceFormat.format,
+	.depthAttachmentFormat = VK_FORMAT_UNDEFINED,
+	.stencilAttachmentFormat = VK_FORMAT_UNDEFINED
+    };
+    const VkGraphicsPipelineCreateInfo graphicsPipelineInfo = {
+	.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
+	.pNext = &renderingInfo,
+	.flags = 0,
+	.stageCount = sizeof(shaderStages) / sizeof(*shaderStages),
+	.pStages = shaderStages,
+	.pVertexInputState = &vertexInputInfo,
+	.pInputAssemblyState = &assemblyInfo,
+	.pTessellationState = nullptr,
+	.pViewportState = &viewportInfo,
+	.pRasterizationState = &rasterizationInfo,
+	.pMultisampleState = &multiSampleInfo,
+	.pDepthStencilState = nullptr,
+	.pColorBlendState = &colorBlendInfo,
+	.pDynamicState = &dynamicInfo,
+	.layout = pipelineLayout,
+	.renderPass = VK_NULL_HANDLE,
+	.subpass = 0,
+	.basePipelineHandle = VK_NULL_HANDLE,
+	.basePipelineIndex = -1
+    };
+    result = vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &graphicsPipelineInfo, nullptr, &graphicsPipeline);
+    assert(result == VK_SUCCESS);
+    
+    /* =================================================================================== */
+
+    
     
     /* =================================================================================== */
     while (!glfwWindowShouldClose(window)) {
 	glfwPollEvents();
     }
 
-    //===================================================================================
+    /* =================================================================================== */
 
+    result = vkDeviceWaitIdle(device);
+    assert(result == VK_SUCCESS);
+    
+    /* =================================================================================== */
+    
+    vkDestroyPipeline(device, graphicsPipeline, nullptr);
+    vkDestroyPipelineLayout(device, pipelineLayout, nullptr);
     vkDestroyShaderModule(device, shaderModule, nullptr);
+
+    vkDestroyBuffer(device, stagingBuffer, nullptr);
+    vkFreeMemory(device, stagingBufferMemory, nullptr);
+
+    vkFreeCommandBuffers(device, commandPool, framesInFlight, commandBuffers);
+    free(commandBuffers);
+    vkDestroyCommandPool(device, commandPool, nullptr);
     
     vkDestroyImageView(device, colorImageView, nullptr);
     vkDestroyImage(device, colorImage, nullptr);
     vkFreeMemory(device, colorImageMemory, nullptr);
-
-    vkFreeCommandBuffers(device, commandPool, framesInFlight, commandBuffers);
-    vkDestroyCommandPool(device, commandPool, nullptr);
     
     for (uint32_t i = 0; i < actualImageCount; ++i) {
 	vkDestroyImageView(device, imageViews[i], nullptr);
     }
     free(imageViews);
+    free(images);
     vkDestroySwapchainKHR(device, swapChain, nullptr);
     
     vkDestroyDevice(device, nullptr);
