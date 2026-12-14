@@ -1,11 +1,13 @@
+#define _POSIX_C_SOURCE 200809L
+
 #include <vulkan/vulkan.h>
+#include <time.h>
 #include <GLFW/glfw3.h>
+#include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>
 #include <stdbool.h>
-
-#define _POSIX_C_SOURCE 200809L
 
 typedef struct Vertex {
     float position[3];
@@ -29,6 +31,11 @@ int main(int argc, char **argv)
     }
     
     /* =================================================================================== */
+
+    struct timespec startTime, currentTime;
+    clock_gettime(CLOCK_MONOTONIC, &startTime);
+
+    /* =================================================================================== */
     
     assert(glfwInit() == GLFW_TRUE);
     glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
@@ -39,7 +46,7 @@ int main(int argc, char **argv)
     
     /* =================================================================================== */
     
-    VkResult result;
+    VkResult result = VK_SUCCESS;
     VkInstance instance = VK_NULL_HANDLE;
 
     uint32_t apiVersion;
@@ -457,7 +464,8 @@ int main(int argc, char **argv)
     /* 				  VkCommandBuffer                             commandBuffer, */
     /* 				  VkCommandBufferResetFlags                   flags); */
 
-    /* =================================================================================== */    
+    /* =================================================================================== */
+    
     VkBuffer stagingBuffer = VK_NULL_HANDLE;
     VkDeviceMemory stagingBufferMemory = VK_NULL_HANDLE;
 
@@ -519,8 +527,33 @@ int main(int argc, char **argv)
     };
     result = vkBindBufferMemory2(device, 1, &stagingBufferBindInfo);
     assert(result == VK_SUCCESS);
+
+    const VkMemoryMapInfo stagingMemoryMapInfo = {
+	.sType = VK_STRUCTURE_TYPE_MEMORY_MAP_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+	.memory = stagingBufferMemory,
+	.offset = 0,
+	.size = memoryRequirements.memoryRequirements.size
+    };
+    void *data = nullptr;
+    result = vkMapMemory2(device, &stagingMemoryMapInfo, &data);
+    assert(result == VK_SUCCESS);
+
+    memcpy(data, vertices, stagingBufferInfo.size);
     
+    const VkMemoryUnmapInfo stagingMemoryUnmapInfo = {
+	.sType = VK_STRUCTURE_TYPE_MEMORY_UNMAP_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+	.memory = stagingBufferMemory,
+    };
+    result = vkUnmapMemory2(device, &stagingMemoryUnmapInfo);
+    assert(result == VK_SUCCESS);
     
+    vkDestroyBuffer(device, stagingBuffer, nullptr);
+    vkFreeMemory(device, stagingBufferMemory, nullptr);
+
     /* =================================================================================== */
 
     VkPipeline graphicsPipeline = VK_NULL_HANDLE;
@@ -724,9 +757,12 @@ int main(int argc, char **argv)
     
     /* =================================================================================== */
 
-    
+    clock_gettime(CLOCK_MONOTONIC, &currentTime);
+    float elapsed = (currentTime.tv_sec - startTime.tv_sec) + (currentTime.tv_nsec - startTime.tv_nsec) * 1e-9;
+    printf("- Vulkan initialization: %.3f seconds\n", elapsed);
     
     /* =================================================================================== */
+    
     while (!glfwWindowShouldClose(window)) {
 	glfwPollEvents();
     }
@@ -741,9 +777,6 @@ int main(int argc, char **argv)
     vkDestroyPipeline(device, graphicsPipeline, nullptr);
     vkDestroyPipelineLayout(device, pipelineLayout, nullptr);
     vkDestroyShaderModule(device, shaderModule, nullptr);
-
-    vkDestroyBuffer(device, stagingBuffer, nullptr);
-    vkFreeMemory(device, stagingBufferMemory, nullptr);
 
     vkFreeCommandBuffers(device, commandPool, framesInFlight, commandBuffers);
     free(commandBuffers);
