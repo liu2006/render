@@ -21,6 +21,14 @@ constexpr uint32_t desiredImageCount = 2;
 
 void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
 
+void createBuffer(VkDevice device,
+		  VkPhysicalDevice physicalDevice,
+		  VkBuffer *buffer,
+		  VkDeviceMemory *bufferMemory,
+		  VkDeviceSize size,
+		  VkBufferUsageFlags usage,
+		  VkMemoryPropertyFlags properties);
+
 int main(int argc, char **argv)
 {
     /* =================================================================================== */
@@ -148,10 +156,13 @@ int main(int argc, char **argv)
     vkGetPhysicalDeviceQueueFamilyProperties2(physicalDevice, &queueFamilyPropertyCount, nullptr);
     VkQueueFamilyProperties2 *queueFamilyProperties = malloc(sizeof(*queueFamilyProperties) * queueFamilyPropertyCount);
     assert(queueFamilyProperties);
+    
     for (uint32_t i = 0; i < queueFamilyPropertyCount; ++i) {
-	queueFamilyProperties[i].sType = VK_STRUCTURE_TYPE_QUEUE_FAMILY_PROPERTIES_2;
-	queueFamilyProperties[i].pNext = nullptr;
-	queueFamilyProperties[i].queueFamilyProperties = (VkQueueFamilyProperties){};	
+	queueFamilyProperties[i] = (VkQueueFamilyProperties2) {
+	    .sType = VK_STRUCTURE_TYPE_QUEUE_FAMILY_PROPERTIES_2,
+	    .pNext = nullptr,
+	    .queueFamilyProperties = {}
+	}; 
     }
     vkGetPhysicalDeviceQueueFamilyProperties2(physicalDevice, &queueFamilyPropertyCount, queueFamilyProperties);
     uint32_t graphicsQueueIndex = UINT32_MAX;
@@ -212,7 +223,7 @@ int main(int argc, char **argv)
     vkGetDeviceQueue(device, graphicsQueueIndex, 0, &graphicsQueue);
     
     /* =================================================================================== */
-
+    
     VkSurfaceKHR surface = VK_NULL_HANDLE;
     VkSwapchainKHR swapChain = VK_NULL_HANDLE;
     
@@ -332,6 +343,9 @@ int main(int argc, char **argv)
 
     /* =================================================================================== */
 
+    VkBufferUsageFlags usage;
+    VkMemoryPropertyFlags properties;
+
     /* typedef struct VkMemoryRequirements { */
     /* 	VkDeviceSize    size; */
     /* 	VkDeviceSize    alignment; */
@@ -343,7 +357,7 @@ int main(int argc, char **argv)
 	.pNext = nullptr,
 	.memoryRequirements = {}
     };
-    
+
     /* struct VkPhysicalDeviceMemoryProperties { */
     /*     uint32_t        memoryTypeCount; */
     /*     VkMemoryType    memoryTypes[VK_MAX_MEMORY_TYPES]; */
@@ -357,9 +371,8 @@ int main(int argc, char **argv)
 	.memoryProperties = {}
     };
     
-    uint32_t memoryIndex = UINT32_MAX;
-    
     /* =================================================================================== */
+    
     VkImage colorImage = VK_NULL_HANDLE;
     VkImageView colorImageView = VK_NULL_HANDLE;
     VkDeviceMemory colorImageMemory = VK_NULL_HANDLE;
@@ -389,16 +402,17 @@ int main(int argc, char **argv)
     result = vkCreateImage(device, &colorImageInfo, nullptr, &colorImage);
     assert(result == VK_SUCCESS);
 
-    const VkImageMemoryRequirementsInfo2 imageRequirements = {
+    const VkImageMemoryRequirementsInfo2 imageRequirementsInfo = {
 	.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_REQUIREMENTS_INFO_2,
 	.pNext = nullptr,
 	.image = colorImage
     };
 
-    vkGetImageMemoryRequirements2(device, &imageRequirements, &memoryRequirements);
+    vkGetImageMemoryRequirements2(device, &imageRequirementsInfo, &memoryRequirements);
     
     vkGetPhysicalDeviceMemoryProperties2(physicalDevice, &memoryProperties);
-    
+
+    uint32_t memoryIndex = UINT32_MAX;
     for (uint32_t i = 0; i < memoryProperties.memoryProperties.memoryTypeCount; ++i) {
 	if (!(memoryRequirements.memoryRequirements.memoryTypeBits & (1 << i)))
 	    continue;
@@ -420,14 +434,14 @@ int main(int argc, char **argv)
     result = vkAllocateMemory(device, &allocateInfo, nullptr, &colorImageMemory);
     assert(result == VK_SUCCESS);
 
-    const VkBindImageMemoryInfo imageBindInfo = {
+    const VkBindImageMemoryInfo bindImageMemoryInfo = {
 	.sType = VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_INFO,
 	.pNext = nullptr,
 	.image = colorImage,
 	.memory = colorImageMemory,
 	.memoryOffset = 0,
     };
-    result = vkBindImageMemory2(device, 1, &imageBindInfo);
+    result = vkBindImageMemory2(device, 1, &bindImageMemoryInfo);
     assert(result == VK_SUCCESS);
     
     imageViewInfo.image = colorImage;
@@ -468,6 +482,9 @@ int main(int argc, char **argv)
     
     VkBuffer stagingBuffer = VK_NULL_HANDLE;
     VkDeviceMemory stagingBufferMemory = VK_NULL_HANDLE;
+    
+    VkBuffer vertexBuffer = VK_NULL_HANDLE;
+    VkDeviceMemory vertexBufferMemory = VK_NULL_HANDLE;
 
     Vertex vertices[] = {
 	{ .position = { -0.5f, -0.5f, 0.0f }, .color = { 1.0f, 0.0f, 0.0f } },
@@ -476,71 +493,25 @@ int main(int argc, char **argv)
 	{ .position = { -0.5f, 0.5f, 0.0f }, .color = { 0.3f, 0.7f, 0.5f } },
     };
 
-    const VkBufferCreateInfo stagingBufferInfo = {
-	.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
-	.pNext = nullptr,
-	.flags = 0,
-	.size = sizeof(vertices),
-	.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
-	.sharingMode = VK_SHARING_MODE_EXCLUSIVE,
-	.queueFamilyIndexCount = 0,
-	.pQueueFamilyIndices = nullptr
-    };
-    result = vkCreateBuffer(device, &stagingBufferInfo, nullptr, &stagingBuffer);
-    assert(result == VK_SUCCESS);
+    usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
+    properties = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+
+    createBuffer(device, physicalDevice, &stagingBuffer, &stagingBufferMemory, sizeof(vertices), usage, properties);
     
-    const VkBufferMemoryRequirementsInfo2 stagingBufferRequirements = {
-	.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_REQUIREMENTS_INFO_2,
-	.pNext = nullptr,
-	.buffer = stagingBuffer
-    };
-    vkGetBufferMemoryRequirements2(device, &stagingBufferRequirements, &memoryRequirements);
-
-    vkGetPhysicalDeviceMemoryProperties2(physicalDevice, &memoryProperties);
-
-    memoryIndex = UINT32_MAX;
-    for (uint32_t i = 0; i < memoryProperties.memoryProperties.memoryTypeCount; ++i) {
-	if (!(memoryRequirements.memoryRequirements.memoryTypeBits & (1 << i)))
-	    continue;
-	if (memoryProperties.memoryProperties.memoryTypes[i].propertyFlags & (
-	    VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
-	    VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) {
-	    memoryIndex = i;
-	    break;
-	}
-    }
-    assert(memoryIndex != UINT32_MAX);
-    
-    const VkMemoryAllocateInfo stagingMemoryAllocateInfo = {
-	.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
-	.pNext = nullptr,
-	.allocationSize = memoryRequirements.memoryRequirements.size,
-	.memoryTypeIndex = memoryIndex
-    };
-    result = vkAllocateMemory(device, &stagingMemoryAllocateInfo, nullptr, &stagingBufferMemory);
-    const VkBindBufferMemoryInfo stagingBufferBindInfo = {
-	.sType = VK_STRUCTURE_TYPE_BIND_BUFFER_MEMORY_INFO,
-	.pNext = nullptr,
-	.buffer = stagingBuffer,
-	.memory = stagingBufferMemory,
-	.memoryOffset = 0
-    };
-    result = vkBindBufferMemory2(device, 1, &stagingBufferBindInfo);
-    assert(result == VK_SUCCESS);
-
     const VkMemoryMapInfo stagingMemoryMapInfo = {
 	.sType = VK_STRUCTURE_TYPE_MEMORY_MAP_INFO,
 	.pNext = nullptr,
 	.flags = 0,
 	.memory = stagingBufferMemory,
 	.offset = 0,
-	.size = memoryRequirements.memoryRequirements.size
+	.size = sizeof(vertices)
     };
+    
     void *data = nullptr;
     result = vkMapMemory2(device, &stagingMemoryMapInfo, &data);
     assert(result == VK_SUCCESS);
 
-    memcpy(data, vertices, stagingBufferInfo.size);
+    memcpy(data, vertices, sizeof(vertices));
     
     const VkMemoryUnmapInfo stagingMemoryUnmapInfo = {
 	.sType = VK_STRUCTURE_TYPE_MEMORY_UNMAP_INFO,
@@ -550,6 +521,12 @@ int main(int argc, char **argv)
     };
     result = vkUnmapMemory2(device, &stagingMemoryUnmapInfo);
     assert(result == VK_SUCCESS);
+
+    /* =================================================================================== */
+
+    usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+    properties = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+    createBuffer(device, physicalDevice, &vertexBuffer, &vertexBufferMemory, sizeof(vertices), usage, properties);
     
     vkDestroyBuffer(device, stagingBuffer, nullptr);
     vkFreeMemory(device, stagingBufferMemory, nullptr);
@@ -778,6 +755,9 @@ int main(int argc, char **argv)
     vkDestroyPipelineLayout(device, pipelineLayout, nullptr);
     vkDestroyShaderModule(device, shaderModule, nullptr);
 
+    vkDestroyBuffer(device, vertexBuffer, nullptr);
+    vkFreeMemory(device, vertexBufferMemory, nullptr);
+
     vkFreeCommandBuffers(device, commandPool, framesInFlight, commandBuffers);
     free(commandBuffers);
     vkDestroyCommandPool(device, commandPool, nullptr);
@@ -801,9 +781,97 @@ int main(int argc, char **argv)
     return 0;
 }
 
-void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods) {
+void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
+{
     (void)scancode;
     if (((key == GLFW_KEY_C && (mods == GLFW_MOD_CONTROL)) || key == GLFW_KEY_ESCAPE) && action == GLFW_PRESS) {
 	glfwSetWindowShouldClose(window, GLFW_TRUE);
     }
+}
+
+void createBuffer(VkDevice device,
+		  VkPhysicalDevice physicalDevice,
+		  VkBuffer *buffer,
+		  VkDeviceMemory *bufferMemory,
+		  VkDeviceSize size,
+		  VkBufferUsageFlags usage,
+		  VkMemoryPropertyFlags properties)
+{
+    VkResult result = VK_SUCCESS;
+    const VkBufferCreateInfo bufferInfo = {
+	.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+	.size = size,
+	.usage = usage,
+	.sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+	.queueFamilyIndexCount = 0,
+	.pQueueFamilyIndices = nullptr
+    };
+
+    result = vkCreateBuffer(device, &bufferInfo, nullptr, buffer);
+    assert(result == VK_SUCCESS);
+    
+    const VkBufferMemoryRequirementsInfo2 bufferMemoryRequirementsInfo = {
+	.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_REQUIREMENTS_INFO_2,
+	.pNext = nullptr,
+	.buffer = *buffer
+    };
+    
+    /* typedef struct VkMemoryRequirements { */
+    /* 	VkDeviceSize    size; */
+    /* 	VkDeviceSize    alignment; */
+    /* 	uint32_t        memoryTypeBits; */
+    /* } VkMemoryRequirements; */
+
+    VkMemoryRequirements2 memoryRequirements = {
+	.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2,
+	.pNext = nullptr,
+	.memoryRequirements = {}
+    };
+    vkGetBufferMemoryRequirements2(device, &bufferMemoryRequirementsInfo, &memoryRequirements);
+
+    /* struct VkPhysicalDeviceMemoryProperties { */
+    /*     uint32_t        memoryTypeCount; */
+    /*     VkMemoryType    memoryTypes[VK_MAX_MEMORY_TYPES]; */
+    /*     uint32_t        memoryHeapCount; */
+    /*     VkMemoryHeap    memoryHeaps[VK_MAX_MEMORY_HEAPS]; */
+    /* } VkPhysicalDeviceMemoryProperties; */
+        
+    VkPhysicalDeviceMemoryProperties2 memoryProperties = {
+	.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2,
+	.pNext = nullptr,
+	.memoryProperties = {}
+    };
+    vkGetPhysicalDeviceMemoryProperties2(physicalDevice, &memoryProperties);
+
+    uint32_t memoryIndex = UINT32_MAX;
+    for (uint32_t i = 0; i < memoryProperties.memoryProperties.memoryTypeCount; ++i) {
+	if (!(memoryRequirements.memoryRequirements.memoryTypeBits & (1 << i)))
+	    continue;
+	if ((memoryProperties.memoryProperties.memoryTypes[i].propertyFlags & (properties)) != properties)
+	    continue;
+	memoryIndex = i;
+    }
+    assert(memoryIndex != UINT32_MAX);
+    
+    const VkMemoryAllocateInfo memoryAllocateInfo = {
+	.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
+	.pNext = nullptr,
+	.allocationSize = memoryRequirements.memoryRequirements.size,
+	.memoryTypeIndex = memoryIndex
+    };
+    
+    result = vkAllocateMemory(device, &memoryAllocateInfo, nullptr, bufferMemory);
+    assert(result == VK_SUCCESS);
+    
+    const VkBindBufferMemoryInfo bindBufferMemoryInfo = {
+	.sType = VK_STRUCTURE_TYPE_BIND_BUFFER_MEMORY_INFO,
+	.pNext = nullptr,
+	.buffer = *buffer,
+	.memory = *bufferMemory,
+	.memoryOffset = 0
+    };
+    result = vkBindBufferMemory2(device, 1, &bindBufferMemoryInfo);
+    assert(result == VK_SUCCESS);
 }
