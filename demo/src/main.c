@@ -260,7 +260,7 @@ int main(int argc, char **argv)
 	if (imageExtent.height < surfaceCapabilities.minImageExtent.height)
 	    imageExtent.height = surfaceCapabilities.minImageExtent.height;
     }
-
+    
     uint32_t surfaceFormatCount;
     result = vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, &surfaceFormatCount, nullptr);
     assert(result == VK_SUCCESS);
@@ -612,7 +612,6 @@ int main(int argc, char **argv)
     VkPipelineLayout pipelineLayout = VK_NULL_HANDLE;
 
     char shaderPath[256];
-    
     const char *home = getenv("HOME"); 
     snprintf(shaderPath, sizeof(shaderPath), "%s/Programming/projects/render/demo/shaders/slang.spv", home);
     printf("- Shader path: %s\n", shaderPath);
