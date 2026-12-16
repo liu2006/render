@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 
+#include <unistd.h>
 #include <vulkan/vulkan.h>
 #include <time.h>
 #include <GLFW/glfw3.h>
@@ -33,10 +34,12 @@ int main(int argc, char **argv)
 {
     /* =================================================================================== */
 
-    if (argc != 2) {
-	fprintf(stderr, "Usage: %s <shader-file>\n", argv[0]);
-	return 1;
-    }
+    (void)argc;
+    (void)argv;
+    /* if (argc != 2) { */
+    /* 	fprintf(stderr, "Usage: %s <shader-file>\n", argv[0]); */
+    /* 	return 1; */
+    /* } */
     
     /* =================================================================================== */
 
@@ -194,7 +197,8 @@ int main(int argc, char **argv)
     VkPhysicalDeviceVulkan13Features vulkan13Features = {
 	.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
 	.pNext = nullptr,
-	.dynamicRendering = VK_TRUE
+	.dynamicRendering = VK_TRUE,
+	.synchronization2 = VK_TRUE
     };
 
     const VkPhysicalDeviceFeatures2 deviceFeatures = {
@@ -474,12 +478,6 @@ int main(int argc, char **argv)
     
     /* =================================================================================== */
     
-    /* VkResult vkResetCommandBuffer( */
-    /* 				  VkCommandBuffer                             commandBuffer, */
-    /* 				  VkCommandBufferResetFlags                   flags); */
-
-    /* =================================================================================== */
-    
     VkBuffer stagingBuffer = VK_NULL_HANDLE;
     VkDeviceMemory stagingBufferMemory = VK_NULL_HANDLE;
     
@@ -523,11 +521,87 @@ int main(int argc, char **argv)
     assert(result == VK_SUCCESS);
 
     /* =================================================================================== */
+    VkCommandBuffer commandCopyBuffer = VK_NULL_HANDLE;
 
     usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
     properties = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
     createBuffer(device, physicalDevice, &vertexBuffer, &vertexBufferMemory, sizeof(vertices), usage, properties);
+
+    VkCommandBufferAllocateInfo commandCopyBufferInfo = {
+        .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
+	.pNext = nullptr,
+	.commandPool = commandPool,
+	.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
+	.commandBufferCount = 1
+    };
     
+    result = vkAllocateCommandBuffers(device, &commandCopyBufferInfo, &commandCopyBuffer);
+    assert(result == VK_SUCCESS);
+    
+    const VkCommandBufferBeginInfo commandBeginInfo = {
+	.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
+	.pNext = nullptr,
+	.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
+	.pInheritanceInfo = nullptr,
+    };
+
+    result = vkBeginCommandBuffer(commandCopyBuffer, &commandBeginInfo);
+    assert(result == VK_SUCCESS);
+
+    const VkBufferCopy2 bufferCopy = {
+	.sType = VK_STRUCTURE_TYPE_BUFFER_COPY_2,
+	.pNext = nullptr,
+	.srcOffset = 0,
+	.dstOffset = 0,
+	.size = sizeof(vertices)
+    };
+    const VkCopyBufferInfo2 copyBufferInfo = {
+	.sType = VK_STRUCTURE_TYPE_COPY_BUFFER_INFO_2,
+	.pNext = nullptr,
+	.srcBuffer = stagingBuffer,
+	.dstBuffer = vertexBuffer,
+	.regionCount = 1,
+	.pRegions = &bufferCopy
+    };
+    vkCmdCopyBuffer2(commandCopyBuffer, &copyBufferInfo);
+    result = vkEndCommandBuffer(commandCopyBuffer);
+    assert(result == VK_SUCCESS);
+
+    const VkCommandBufferSubmitInfo commandBufferSubmitInfo = {
+	.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO,
+	.pNext = nullptr,
+	.commandBuffer = commandCopyBuffer,
+	.deviceMask = 0
+    };
+
+    const VkSubmitInfo2 submitInfo = {
+	.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2,
+	.pNext = nullptr,
+	.flags = 0,
+	.waitSemaphoreInfoCount = 0,
+	.pWaitSemaphoreInfos = nullptr,
+	.commandBufferInfoCount = 1,
+	.pCommandBufferInfos = &commandBufferSubmitInfo,
+	.signalSemaphoreInfoCount = 0,
+	.pSignalSemaphoreInfos = nullptr
+    };
+    
+    VkFence copyBufferFence = VK_NULL_HANDLE;
+    const VkFenceCreateInfo fenceInfo = {
+	.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0
+    };
+    result = vkCreateFence(device, &fenceInfo, nullptr, &copyBufferFence);
+    assert(result == VK_SUCCESS);
+
+    result = vkQueueSubmit2(graphicsQueue, 1, &submitInfo, copyBufferFence);
+    assert(result == VK_SUCCESS);
+
+    result = vkWaitForFences(device, 1, &copyBufferFence, VK_TRUE, UINT64_MAX);
+    assert(result == VK_SUCCESS);
+
+    vkDestroyFence(device, copyBufferFence, nullptr);
     vkDestroyBuffer(device, stagingBuffer, nullptr);
     vkFreeMemory(device, stagingBufferMemory, nullptr);
 
@@ -537,7 +611,13 @@ int main(int argc, char **argv)
     VkShaderModule shaderModule = VK_NULL_HANDLE;
     VkPipelineLayout pipelineLayout = VK_NULL_HANDLE;
 
-    FILE *shaderFile = fopen(argv[1], "rb");
+    char shaderPath[256];
+    
+    const char *home = getenv("HOME"); 
+    snprintf(shaderPath, sizeof(shaderPath), "%s/Programming/projects/render/demo/shaders/slang.spv", home);
+    printf("- Shader path: %s\n", shaderPath);
+    
+    FILE *shaderFile = fopen(shaderPath, "rb");
     assert(shaderFile);
     assert(fseek(shaderFile, 0, SEEK_END) == 0);
     long position = ftell(shaderFile);
@@ -662,9 +742,9 @@ int main(int argc, char **argv)
 	.alphaBlendOp = VK_BLEND_OP_ADD,
 	.colorWriteMask = (VkColorComponentFlags){
 	    VK_COLOR_COMPONENT_R_BIT |
-	    VK_COLOR_COMPONENT_G_BIT |
-	    VK_COLOR_COMPONENT_B_BIT |
-	    VK_COLOR_COMPONENT_A_BIT
+		VK_COLOR_COMPONENT_G_BIT |
+		VK_COLOR_COMPONENT_B_BIT |
+		VK_COLOR_COMPONENT_A_BIT
 	}
     };
     const VkPipelineColorBlendStateCreateInfo colorBlendInfo = {
@@ -734,6 +814,36 @@ int main(int argc, char **argv)
     
     /* =================================================================================== */
 
+
+
+
+
+
+
+
+
+
+
+
+
+    
+
+    
+
+
+
+    
+
+
+    
+    /* =================================================================================== */
+
+    /* VkResult vkResetCommandBuffer( */
+    /* 				  VkCommandBuffer                             commandBuffer, */
+    /* 				  VkCommandBufferResetFlags                   flags); */
+
+    /* =================================================================================== */
+    
     clock_gettime(CLOCK_MONOTONIC, &currentTime);
     float elapsed = (currentTime.tv_sec - startTime.tv_sec) + (currentTime.tv_nsec - startTime.tv_nsec) * 1e-9;
     printf("- Vulkan initialization: %.3f seconds\n", elapsed);
