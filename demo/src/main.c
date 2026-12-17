@@ -18,7 +18,7 @@ typedef struct Vertex {
 constexpr int WIDTH = 1920;
 constexpr int HEIGHT = 1080;
 constexpr uint32_t FRAMES_IN_FLIGHT = 2;
-constexpr uint32_t IMAGE_COUNT = 2; 
+constexpr uint32_t IMAGE_COUNT = 2;
 
 void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
 
@@ -108,8 +108,9 @@ int main(int argc, char **argv)
     uint32_t physicalDeviceCount;
     result = vkEnumeratePhysicalDevices(instance, &physicalDeviceCount, nullptr);
     assert(result == VK_SUCCESS);
-    
+
     VkPhysicalDevice *physicalDevices = malloc(sizeof(*physicalDevices) * physicalDeviceCount);
+    printf("physicalDevice size: %zu\n", sizeof(*physicalDevices));
     result = vkEnumeratePhysicalDevices(instance, &physicalDeviceCount, physicalDevices);
     assert(result == VK_SUCCESS);
 
@@ -347,24 +348,11 @@ int main(int argc, char **argv)
     VkBufferUsageFlags usage;
     VkMemoryPropertyFlags properties;
 
-    /* typedef struct VkMemoryRequirements { */
-    /* 	VkDeviceSize    size; */
-    /* 	VkDeviceSize    alignment; */
-    /* 	uint32_t        memoryTypeBits; */
-    /* } VkMemoryRequirements; */
-
     VkMemoryRequirements2 memoryRequirements = {
 	.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2,
 	.pNext = nullptr,
 	.memoryRequirements = {}
     };
-
-    /* struct VkPhysicalDeviceMemoryProperties { */
-    /*     uint32_t        memoryTypeCount; */
-    /*     VkMemoryType    memoryTypes[VK_MAX_MEMORY_TYPES]; */
-    /*     uint32_t        memoryHeapCount; */
-    /*     VkMemoryHeap    memoryHeaps[VK_MAX_MEMORY_HEAPS]; */
-    /* } VkPhysicalDeviceMemoryProperties; */
         
     VkPhysicalDeviceMemoryProperties2 memoryProperties = {
 	.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2,
