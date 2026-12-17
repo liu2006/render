@@ -892,6 +892,22 @@ int main(int argc, char **argv)
 	
 	result = vkBeginCommandBuffer(commandBuffers[frameIndex], &commandBeginInfo);
 	assert(result == VK_SUCCESS);
+
+	/* VkImageMemoryBarrier2 imageBarrier = { */
+	/*     VkStructureType            sType; */
+	/*     const void*                pNext; */
+	/*     VkPipelineStageFlags2      srcStageMask; */
+	/*     VkAccessFlags2             srcAccessMask; */
+	/*     VkPipelineStageFlags2      dstStageMask; */
+	/*     VkAccessFlags2             dstAccessMask; */
+	/*     VkImageLayout              oldLayout; */
+	/*     VkImageLayout              newLayout; */
+	/*     uint32_t                   srcQueueFamilyIndex; */
+	/*     uint32_t                   dstQueueFamilyIndex; */
+	/*     VkImage                    image; */
+	/*     VkImageSubresourceRange    subresourceRange; */
+	/* }; */
+	
 	
 	/* =========================================== */
 	
