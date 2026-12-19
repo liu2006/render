@@ -10,15 +10,15 @@
 #include <assert.h>
 #include <stdbool.h>
 
-typedef struct Vertex {
-    float position[3];
-    float color[3];
-} Vertex;
-    
 constexpr int WIDTH = 1920;
 constexpr int HEIGHT = 1080;
 constexpr uint32_t FRAMES_IN_FLIGHT = 2;
 constexpr uint32_t IMAGE_COUNT = 2;
+
+typedef struct Vertex {
+    float position[3];
+    float color[3];
+} Vertex;
 
 void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
 
@@ -40,7 +40,7 @@ int main(int argc, char **argv)
     /* 	fprintf(stderr, "Usage: %s <shader-file>\n", argv[0]); */
     /* 	return 1; */
     /* } */
-    
+
     /* =================================================================================== */
 
     struct timespec startTime, currentTime;
@@ -105,12 +105,12 @@ int main(int argc, char **argv)
     /* =================================================================================== */
     
     VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
+    
     uint32_t physicalDeviceCount;
     result = vkEnumeratePhysicalDevices(instance, &physicalDeviceCount, nullptr);
     assert(result == VK_SUCCESS);
 
     VkPhysicalDevice *physicalDevices = malloc(sizeof(*physicalDevices) * physicalDeviceCount);
-    printf("physicalDevice size: %zu\n", sizeof(*physicalDevices));
     result = vkEnumeratePhysicalDevices(instance, &physicalDeviceCount, physicalDevices);
     assert(result == VK_SUCCESS);
 
@@ -557,7 +557,7 @@ int main(int argc, char **argv)
 	.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO,
 	.pNext = nullptr,
 	.commandBuffer = commandCopyBuffer,
-	.deviceMask = 0
+	.deviceMask = 0b00000001
     };
 
     VkSubmitInfo2 submitInfo = {
@@ -859,7 +859,7 @@ int main(int argc, char **argv)
 	    .timeout = UINT64_MAX,
 	    .semaphore = presentSemaphores[frameIndex],
 	    .fence = VK_NULL_HANDLE,
-	    .deviceMask = 0
+	    .deviceMask = 0b00000001
 	};
 	result = vkAcquireNextImage2KHR(device, &acquireImageInfo, &imageIndex);
 	assert(result == VK_SUCCESS);
@@ -979,12 +979,6 @@ void createBuffer(VkDevice device,
 	.pNext = nullptr,
 	.buffer = *buffer
     };
-    
-    /* typedef struct VkMemoryRequirements { */
-    /* 	VkDeviceSize    size; */
-    /* 	VkDeviceSize    alignment; */
-    /* 	uint32_t        memoryTypeBits; */
-    /* } VkMemoryRequirements; */
 
     VkMemoryRequirements2 memoryRequirements = {
 	.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2,
@@ -993,13 +987,6 @@ void createBuffer(VkDevice device,
     };
     vkGetBufferMemoryRequirements2(device, &bufferMemoryRequirementsInfo, &memoryRequirements);
 
-    /* struct VkPhysicalDeviceMemoryProperties { */
-    /*     uint32_t        memoryTypeCount; */
-    /*     VkMemoryType    memoryTypes[VK_MAX_MEMORY_TYPES]; */
-    /*     uint32_t        memoryHeapCount; */
-    /*     VkMemoryHeap    memoryHeaps[VK_MAX_MEMORY_HEAPS]; */
-    /* } VkPhysicalDeviceMemoryProperties; */
-        
     VkPhysicalDeviceMemoryProperties2 memoryProperties = {
 	.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2,
 	.pNext = nullptr,
