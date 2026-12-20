@@ -377,7 +377,7 @@ int main(int argc, char **argv)
 	    .height = imageExtent.height,
 	    .depth = 1
 	},
-	.mipLevels = 1,
+	.mipLevels = 0,
 	.arrayLayers = 1,
 	.samples = msaaSamples,
 	.tiling = VK_IMAGE_TILING_OPTIMAL,
@@ -881,20 +881,79 @@ int main(int argc, char **argv)
 	result = vkBeginCommandBuffer(commandBuffers[frameIndex], &commandBeginInfo);
 	assert(result == VK_SUCCESS);
 
-	/* VkImageMemoryBarrier2 imageBarrier = { */
-	/*     VkStructureType            sType; */
-	/*     const void*                pNext; */
-	/*     VkPipelineStageFlags2      srcStageMask; */
-	/*     VkAccessFlags2             srcAccessMask; */
-	/*     VkPipelineStageFlags2      dstStageMask; */
-	/*     VkAccessFlags2             dstAccessMask; */
-	/*     VkImageLayout              oldLayout; */
-	/*     VkImageLayout              newLayout; */
-	/*     uint32_t                   srcQueueFamilyIndex; */
-	/*     uint32_t                   dstQueueFamilyIndex; */
-	/*     VkImage                    image; */
-	/*     VkImageSubresourceRange    subresourceRange; */
-	/* }; */
+	VkImageMemoryBarrier2 imageBarrier = {
+	    .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2,
+	    .pNext = nullptr,
+	    .srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+	    .srcAccessMask = VK_ACCESS_NONE,
+	    .dstStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+	    .dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
+	    .oldLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+	    .newLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+	    .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+	    .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+	    .image = images[imageIndex],
+	    .subresourceRange = (VkImageSubresourceRange){
+		.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+		.baseMipLevel = 0,
+		.levelCount = 1,
+		.baseArrayLayer = 0,
+		.layerCount = 1
+	    }
+	};
+
+	VkDependencyInfo dependencyInfo = {
+	    .sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
+	    .pNext = nullptr,
+	    .dependencyFlags = 0,
+	    .memoryBarrierCount = 0,
+	    .pMemoryBarriers = nullptr,
+	    .bufferMemoryBarrierCount = 0,
+	    .pBufferMemoryBarriers = nullptr, 
+	    .imageMemoryBarrierCount = 1,
+	    .pImageMemoryBarriers = &imageBarrier
+	};
+	
+	vkCmdPipelineBarrier2(commandBuffers[frameIndex], &dependencyInfo);
+
+	VkRenderingAttachmentInfo renderingAttachmentInfo = {
+	    .sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO,
+	    .pNext = nullptr,
+	    .imageView = imageViews[imageIndex],
+	    .imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+	    .resolveMode = VK_RESOLVE_MODE_AVERAGE_BIT,
+	    .resolveImageView = colorImageView,
+            .resolveImageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+	    .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,
+	    .storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
+	    .clearValue = {
+		.color = {
+		    .float32 = { 0.1f, 0.1f, 0.1f, 1.0f }
+		},
+	    }
+	};
+	VkRenderingInfo renderingInfo = {
+	    .sType = VK_STRUCTURE_TYPE_RENDERING_INFO,
+	    .pNext = nullptr,
+	    .flags = 0,
+	    .renderArea = {
+		.offset = {
+		    .x = 0,
+		    .y = 0
+		},
+		.extent = {
+		    .width = imageExtent.width,
+		    .height = imageExtent.height
+		}
+	    },
+	    .layerCount = 1,
+	    .viewMask = 0,
+	    .colorAttachmentCount = 1,
+	    .pColorAttachments = &renderingAttachmentInfo,
+	    .pDepthAttachment = nullptr,
+	    .pStencilAttachment = nullptr,
+	};
+	(void)renderingInfo;
 	
 	
 	/* =========================================== */
