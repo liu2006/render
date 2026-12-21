@@ -377,7 +377,7 @@ int main(int argc, char **argv)
 	    .height = imageExtent.height,
 	    .depth = 1
 	},
-	.mipLevels = 0,
+	.mipLevels = 1,
 	.arrayLayers = 1,
 	.samples = msaaSamples,
 	.tiling = VK_IMAGE_TILING_OPTIMAL,
@@ -470,10 +470,9 @@ int main(int argc, char **argv)
     VkDeviceMemory vertexBufferMemory = VK_NULL_HANDLE;
 
     Vertex vertices[] = {
-	{ .position = { -0.5f, -0.5f, 0.0f }, .color = { 1.0f, 0.0f, 0.0f } },
-	{ .position = { 0.5f, -0.5f, 0.0f }, .color = { 0.0f, 1.0f, 0.0f } },
+	{ .position = { -0.5f, 0.5f, 0.0f }, .color = { 1.0f, 0.0f, 0.0f } },
+	{ .position = { 0.0f, -0.5f, 0.0f }, .color = { 0.0f, 1.0f, 0.0f } },
 	{ .position = { 0.5f, 0.5f, 0.0f }, .color = { 0.0f, 0.0f, 1.0f } },
-	{ .position = { -0.5f, 0.5f, 0.0f }, .color = { 0.3f, 0.7f, 0.5f } },
     };
 
     usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
@@ -625,6 +624,7 @@ int main(int argc, char **argv)
     };
     result = vkCreateShaderModule(device, &shaderModuleInfo, nullptr, &shaderModule);
     assert(result == VK_SUCCESS);
+    free(shaderCode);
     
     VkPipelineShaderStageCreateInfo vertexStageInfo = {
 	.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
@@ -744,7 +744,8 @@ int main(int argc, char **argv)
     };
     VkDynamicState dynamicStates[] = {
     	VK_DYNAMIC_STATE_VIEWPORT,
-	VK_DYNAMIC_STATE_SCISSOR
+	VK_DYNAMIC_STATE_SCISSOR,
+	VK_DYNAMIC_STATE_VERTEX_INPUT_BINDING_STRIDE
     };
     VkPipelineDynamicStateCreateInfo dynamicInfo = {
 	.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO,
@@ -881,27 +882,48 @@ int main(int argc, char **argv)
 	result = vkBeginCommandBuffer(commandBuffers[frameIndex], &commandBeginInfo);
 	assert(result == VK_SUCCESS);
 
-	VkImageMemoryBarrier2 imageBarrier = {
-	    .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2,
-	    .pNext = nullptr,
-	    .srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-	    .srcAccessMask = VK_ACCESS_NONE,
-	    .dstStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-	    .dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
-	    .oldLayout = VK_IMAGE_LAYOUT_UNDEFINED,
-	    .newLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-	    .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
-	    .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
-	    .image = images[imageIndex],
-	    .subresourceRange = (VkImageSubresourceRange){
-		.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-		.baseMipLevel = 0,
-		.levelCount = 1,
-		.baseArrayLayer = 0,
-		.layerCount = 1
+	VkImageMemoryBarrier2 beginBarriers[] = {
+	    {
+		.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2,
+		.pNext = nullptr,
+		.srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+		.srcAccessMask = VK_ACCESS_NONE,
+		.dstStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+		.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
+		.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+		.newLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+		.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+		.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+		.image = colorImage,
+		.subresourceRange = (VkImageSubresourceRange){
+		    .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+		    .baseMipLevel = 0,
+		    .levelCount = 1,
+		    .baseArrayLayer = 0,
+		    .layerCount = 1
+		}
+	    },
+	    {
+		.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2,
+		.pNext = nullptr,
+		.srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+		.srcAccessMask = VK_ACCESS_NONE,
+		.dstStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+		.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
+		.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+		.newLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+		.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+		.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+		.image = images[imageIndex],
+		.subresourceRange = (VkImageSubresourceRange){
+		    .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+		    .baseMipLevel = 0,
+		    .levelCount = 1,
+		    .baseArrayLayer = 0,
+		    .layerCount = 1
+		}
 	    }
 	};
-
 	VkDependencyInfo dependencyInfo = {
 	    .sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
 	    .pNext = nullptr,
@@ -910,8 +932,8 @@ int main(int argc, char **argv)
 	    .pMemoryBarriers = nullptr,
 	    .bufferMemoryBarrierCount = 0,
 	    .pBufferMemoryBarriers = nullptr, 
-	    .imageMemoryBarrierCount = 1,
-	    .pImageMemoryBarriers = &imageBarrier
+	    .imageMemoryBarrierCount = 2,
+	    .pImageMemoryBarriers = beginBarriers
 	};
 	
 	vkCmdPipelineBarrier2(commandBuffers[frameIndex], &dependencyInfo);
@@ -919,16 +941,16 @@ int main(int argc, char **argv)
 	VkRenderingAttachmentInfo renderingAttachmentInfo = {
 	    .sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO,
 	    .pNext = nullptr,
-	    .imageView = imageViews[imageIndex],
+	    .imageView = colorImageView,
 	    .imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
 	    .resolveMode = VK_RESOLVE_MODE_AVERAGE_BIT,
-	    .resolveImageView = colorImageView,
+	    .resolveImageView = imageViews[imageIndex],
             .resolveImageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
 	    .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,
 	    .storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
 	    .clearValue = {
 		.color = {
-		    .float32 = { 0.1f, 0.1f, 0.1f, 1.0f }
+		    .float32 = { 0.0f, 0.0f, 0.0f, 1.0f }
 		},
 	    }
 	};
@@ -953,8 +975,127 @@ int main(int argc, char **argv)
 	    .pDepthAttachment = nullptr,
 	    .pStencilAttachment = nullptr,
 	};
-	(void)renderingInfo;
 	
+	vkCmdBeginRendering(commandBuffers[frameIndex], &renderingInfo);
+
+	vkCmdBindPipeline(commandBuffers[frameIndex], VK_PIPELINE_BIND_POINT_GRAPHICS, graphicsPipeline);
+
+	VkDeviceSize offset = 0;
+	VkDeviceSize size = sizeof(vertices);
+	VkDeviceSize stride = sizeof(Vertex);
+	vkCmdBindVertexBuffers2(commandBuffers[frameIndex], 0, 1, &vertexBuffer, &offset, &size, &stride);
+
+	VkViewport viewport = {
+	    .x = 0,
+	    .y = 0,
+	    .width = imageExtent.width,
+	    .height = imageExtent.height,
+	    .minDepth = 0.0f,
+	    .maxDepth = 1.0f
+	};
+	
+	vkCmdSetViewport(commandBuffers[frameIndex], 0, 1, &viewport);
+
+	VkRect2D scissor = {
+	    .offset = {
+		.x = 0,
+		.y = 0
+	    },
+	    .extent = {
+		.width = imageExtent.width,
+		.height = imageExtent.height
+	    }
+	};
+	vkCmdSetScissor(commandBuffers[frameIndex], 0, 1, &scissor);
+
+	vkCmdDraw(commandBuffers[frameIndex], 3, 1, 0, 0);
+	
+	vkCmdEndRendering(commandBuffers[frameIndex]);
+
+	VkImageMemoryBarrier2 endBarrier = {
+	    .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2,
+	    .pNext = nullptr,
+	    .srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+	    .srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
+	    .dstStageMask = VK_PIPELINE_STAGE_NONE,
+	    .dstAccessMask = VK_ACCESS_NONE,
+	    .oldLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+	    .newLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+	    .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+	    .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+	    .image = images[imageIndex],
+	    .subresourceRange = (VkImageSubresourceRange){
+		.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+		.baseMipLevel = 0,
+		.levelCount = 1,
+		.baseArrayLayer = 0,
+		.layerCount = 1
+	    }
+	};
+	dependencyInfo = (VkDependencyInfo){
+	    .sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
+	    .pNext = nullptr,
+	    .dependencyFlags = 0,
+	    .memoryBarrierCount = 0,
+	    .pMemoryBarriers = nullptr,
+	    .bufferMemoryBarrierCount = 0,
+	    .pBufferMemoryBarriers = nullptr,
+	    .imageMemoryBarrierCount = 1,
+	    .pImageMemoryBarriers = &endBarrier
+	};
+	vkCmdPipelineBarrier2(commandBuffers[frameIndex], &dependencyInfo);
+
+	result = vkEndCommandBuffer(commandBuffers[frameIndex]);
+	assert(result == VK_SUCCESS);
+
+	VkSemaphoreSubmitInfo waitSemaphoreInfo = {
+	    .sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO,
+	    .pNext = nullptr,
+	    .semaphore = presentSemaphores[frameIndex],
+	    .value = 0,
+	    .stageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+	    .deviceIndex = 0
+	};
+	VkCommandBufferSubmitInfo commandBufferSubmitInfo = {
+	    .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO,
+	    .pNext = nullptr,
+	    .commandBuffer = commandBuffers[frameIndex],
+	    .deviceMask = 0b00000001
+	};
+	VkSemaphoreSubmitInfo signalSemaphoreInfo = {
+	    .sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO,
+	    .pNext = nullptr,
+	    .semaphore = renderSemaphores[imageIndex],
+	    .value = 0,
+	    .stageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+	    .deviceIndex = 0
+	};
+	submitInfo = (VkSubmitInfo2){
+	    .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2,
+	    .pNext = nullptr,
+	    .flags = 0,
+	    .waitSemaphoreInfoCount = 1,
+	    .pWaitSemaphoreInfos = &waitSemaphoreInfo,
+	    .commandBufferInfoCount = 1,
+	    .pCommandBufferInfos = &commandBufferSubmitInfo,
+	    .signalSemaphoreInfoCount = 1,
+	    .pSignalSemaphoreInfos = &signalSemaphoreInfo
+	};
+	result = vkQueueSubmit2(graphicsQueue, 1, &submitInfo, fences[frameIndex]);
+	assert(result == VK_SUCCESS);
+
+	VkPresentInfoKHR presentInfo = {
+	    .sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR,
+	    .pNext = nullptr,
+	    .waitSemaphoreCount = 1,
+	    .pWaitSemaphores = &renderSemaphores[imageIndex],
+	    .swapchainCount = 1,
+	    .pSwapchains = &swapChain,
+	    .pImageIndices = &imageIndex,
+	    .pResults = nullptr
+	};
+	result = vkQueuePresentKHR(graphicsQueue, &presentInfo);
+	assert(result == VK_SUCCESS);
 	
 	/* =========================================== */
 	
@@ -968,10 +1109,14 @@ int main(int argc, char **argv)
     
     /* =================================================================================== */
 
+    for (uint32_t i = 0; i < imageCount; ++i) {
+	vkDestroySemaphore(device, renderSemaphores[i], nullptr);
+    }
     for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
+	vkDestroySemaphore(device, presentSemaphores[i], nullptr);
 	vkDestroyFence(device, fences[i], nullptr);
     }
-    
+
     vkDestroyPipeline(device, graphicsPipeline, nullptr);
     vkDestroyPipelineLayout(device, pipelineLayout, nullptr);
     vkDestroyShaderModule(device, shaderModule, nullptr);
