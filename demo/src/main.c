@@ -20,7 +20,46 @@ typedef struct Vertex {
     float color[3];
 } Vertex;
 
+typedef struct Context {
+    bool framebufferResized;
+} Context;
+
 void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
+
+void recreateSwapChain(VkPhysicalDevice physicalDevice,
+		       VkDevice device,
+		       VkSurfaceKHR *surface,
+		       GLFWwindow *window,
+		       VkSwapchainKHR *swapChain,
+		       VkExtent2D *imageExtent,
+		       uint32_t *imageCount,
+		       VkSurfaceFormatKHR *surfaceFormat,
+		       VkSampleCountFlags msaaSamples,
+		       VkImage *colorImage,
+		       VkImageView *colorImageView,
+		       VkDeviceMemory *colorImageMemory,
+		       VkImage **images,
+		       VkImageView **imageViews);
+
+void createColorResources(VkPhysicalDevice physicalDevice,
+			  VkDevice device,
+			  VkExtent2D imageExtent,
+			  VkSurfaceFormatKHR surfaceFormat,
+			  VkSampleCountFlags msaaSamples,
+			  VkImage *colorImage,
+			  VkImageView *colorImageView,
+			  VkDeviceMemory *colorImageMemory);
+
+void createSwapChain(VkPhysicalDevice physicalDevice,
+		     VkDevice device,
+		     VkSurfaceKHR *surface,
+		     GLFWwindow *window,
+		     VkSwapchainKHR *swapChain,
+		     VkExtent2D *imageExtent,
+		     uint32_t *imageCount,
+		     VkSurfaceFormatKHR *surfaceFormat,
+		     VkImage **images,
+		     VkImageView **imageViews);
 
 void createBuffer(VkDevice device,
 		  VkPhysicalDevice physicalDevice,
@@ -29,6 +68,8 @@ void createBuffer(VkDevice device,
 		  VkDeviceSize size,
 		  VkBufferUsageFlags usage,
 		  VkMemoryPropertyFlags properties);
+
+void framebufferSizeCallback(GLFWwindow* window, int width, int height);
 
 int main(int argc, char **argv)
 {
@@ -47,14 +88,18 @@ int main(int argc, char **argv)
     clock_gettime(CLOCK_MONOTONIC, &startTime);
 
     /* =================================================================================== */
-    
+
+    Context context = {};
     assert(glfwInit() == GLFW_TRUE);
-    glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+    glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
     glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
     GLFWwindow *window = glfwCreateWindow(WIDTH, HEIGHT, "vulkan", nullptr, nullptr); 
     assert(window);
     glfwSetKeyCallback(window, keyCallback);
     
+    glfwSetWindowUserPointer(window, &context);
+    glfwSetFramebufferSizeCallback(window, framebufferSizeCallback);
+        
     /* =================================================================================== */
     
     VkResult result = VK_SUCCESS;
@@ -232,210 +277,45 @@ int main(int argc, char **argv)
     
     VkSurfaceKHR surface = VK_NULL_HANDLE;
     VkSwapchainKHR swapChain = VK_NULL_HANDLE;
-    
+    VkExtent2D imageExtent;
+    uint32_t imageCount = IMAGE_COUNT;
+    VkSurfaceFormatKHR surfaceFormat;
+    VkImage *images = nullptr;
+    VkImageView *imageViews = nullptr;
+
     result = glfwCreateWindowSurface(instance, window, nullptr, &surface);
     assert(result == VK_SUCCESS);
 
-    VkSurfaceCapabilitiesKHR surfaceCapabilities;
-    result = vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface, &surfaceCapabilities);
-    assert(result == VK_SUCCESS);
-    uint32_t imageCount = IMAGE_COUNT;
-    if (imageCount < surfaceCapabilities.minImageCount)
-	imageCount = surfaceCapabilities.minImageCount;
-    if (imageCount > surfaceCapabilities.maxImageCount && surfaceCapabilities.maxImageCount > 0) 
-	imageCount = surfaceCapabilities.maxImageCount;
-
-    VkExtent2D imageExtent;
-    if (surfaceCapabilities.currentExtent.width != UINT32_MAX) {
-	imageExtent = surfaceCapabilities.currentExtent;
-    } else {
-	int width, height;
-	glfwGetFramebufferSize(window, &width, &height);
-	imageExtent.width = (uint32_t)width;
-	imageExtent.height = (uint32_t)height;
-	if (imageExtent.width > surfaceCapabilities.maxImageExtent.width)
-	    imageExtent.width = surfaceCapabilities.maxImageExtent.width;
-	if (imageExtent.width < surfaceCapabilities.minImageExtent.width)
-	    imageExtent.width = surfaceCapabilities.minImageExtent.width;
-	if (imageExtent.height > surfaceCapabilities.maxImageExtent.height)
-	    imageExtent.height = surfaceCapabilities.maxImageExtent.height;
-	if (imageExtent.height < surfaceCapabilities.minImageExtent.height)
-	    imageExtent.height = surfaceCapabilities.minImageExtent.height;
-    }
-    
-    uint32_t surfaceFormatCount;
-    result = vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, &surfaceFormatCount, nullptr);
-    assert(result == VK_SUCCESS);
-    
-    VkSurfaceFormatKHR *surfaceFormats = malloc(sizeof(*surfaceFormats) * surfaceFormatCount);
-    assert(surfaceFormats);
-    
-    result = vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, &surfaceFormatCount, surfaceFormats);
-    assert(result == VK_SUCCESS);
-    
-    VkSurfaceFormatKHR surfaceFormat = *surfaceFormats;
-    for (uint32_t i = 0; i < surfaceFormatCount; ++i) {
-	if (surfaceFormats[i].format == VK_FORMAT_B8G8R8A8_SRGB &&
-	    surfaceFormats[i].colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
-	    surfaceFormat = surfaceFormats[i];
-	    break;
-	}
-    }
-    free(surfaceFormats);
-    
-    VkSwapchainCreateInfoKHR swapChainInfo = {
-	.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
-	.pNext = nullptr,
-	.flags = 0,
-	.surface = surface,
-	.minImageCount = imageCount,
-	.imageFormat = surfaceFormat.format,
-	.imageColorSpace = surfaceFormat.colorSpace,
-	.imageExtent = imageExtent,
-	.imageArrayLayers = 1,
-	.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
-	.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE,
-	.queueFamilyIndexCount = 0,
-	.pQueueFamilyIndices = nullptr,
-	.preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR,
-	.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
-	.presentMode = VK_PRESENT_MODE_FIFO_KHR,
-	.clipped = VK_TRUE,
-	.oldSwapchain = VK_NULL_HANDLE
-    };
-    
-    result = vkCreateSwapchainKHR(device, &swapChainInfo, nullptr, &swapChain);
-    assert(result == VK_SUCCESS);
-    
-    VkImage *images = malloc(sizeof(*images) * imageCount);
-    assert(images);
-
-    result = vkGetSwapchainImagesKHR(device, swapChain, &imageCount, images);
-    assert(result == VK_SUCCESS);
-    
-    VkImageViewCreateInfo imageViewInfo = {
-	.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
-	.pNext = nullptr,
-	.flags = 0,
-        .image = VK_NULL_HANDLE,
-	.viewType = VK_IMAGE_VIEW_TYPE_2D,
-	.format = surfaceFormat.format,
-	.components = {
-	    .r = VK_COMPONENT_SWIZZLE_R,
-	    .g = VK_COMPONENT_SWIZZLE_G,
-	    .b = VK_COMPONENT_SWIZZLE_B,
-	    .a = VK_COMPONENT_SWIZZLE_A
-	},
-	.subresourceRange = {
-	    .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-	    .baseMipLevel = 0,
-	    .levelCount = 1,
-	    .baseArrayLayer = 0,
-	    .layerCount = 1
-	}
-    };
-    
-    VkImageView *imageViews = malloc(sizeof(*imageViews) * imageCount);
-    assert(imageViews);
-    for (uint32_t i = 0; i < imageCount; ++i) {
-	imageViewInfo.image = images[i];
-	result = vkCreateImageView(device, &imageViewInfo, nullptr, &imageViews[i]);
-	assert(result == VK_SUCCESS);
-    }
+    createSwapChain(physicalDevice,
+		    device,
+		    &surface,
+		    window,
+		    &swapChain,
+		    &imageExtent,
+		    &imageCount,
+		    &surfaceFormat,
+		    &images,
+		    &imageViews);
 
     /* =================================================================================== */
 
     VkBufferUsageFlags usage;
     VkMemoryPropertyFlags properties;
 
-    VkMemoryRequirements2 memoryRequirements = {
-	.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2,
-	.pNext = nullptr,
-	.memoryRequirements = {}
-    };
-        
-    VkPhysicalDeviceMemoryProperties2 memoryProperties = {
-	.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2,
-	.pNext = nullptr,
-	.memoryProperties = {}
-    };
-    
     /* =================================================================================== */
     
     VkImage colorImage = VK_NULL_HANDLE;
     VkImageView colorImageView = VK_NULL_HANDLE;
     VkDeviceMemory colorImageMemory = VK_NULL_HANDLE;
     
-    VkImageCreateInfo colorImageInfo = {
-	.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
-	.pNext = nullptr,
-	.flags = 0,
-	.imageType = VK_IMAGE_TYPE_2D,
-	.format = surfaceFormat.format,
-	.extent = {
-	    .width = imageExtent.width,
-	    .height = imageExtent.height,
-	    .depth = 1
-	},
-	.mipLevels = 1,
-	.arrayLayers = 1,
-	.samples = msaaSamples,
-	.tiling = VK_IMAGE_TILING_OPTIMAL,
-	.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT,
-	.sharingMode = VK_SHARING_MODE_EXCLUSIVE,
-	.queueFamilyIndexCount = 0,
-	.pQueueFamilyIndices = nullptr,
-	.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED
-    };
-    
-    result = vkCreateImage(device, &colorImageInfo, nullptr, &colorImage);
-    assert(result == VK_SUCCESS);
-
-    VkImageMemoryRequirementsInfo2 imageRequirementsInfo = {
-	.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_REQUIREMENTS_INFO_2,
-	.pNext = nullptr,
-	.image = colorImage
-    };
-
-    vkGetImageMemoryRequirements2(device, &imageRequirementsInfo, &memoryRequirements);
-    
-    vkGetPhysicalDeviceMemoryProperties2(physicalDevice, &memoryProperties);
-
-    uint32_t memoryIndex = UINT32_MAX;
-    for (uint32_t i = 0; i < memoryProperties.memoryProperties.memoryTypeCount; ++i) {
-	if (!(memoryRequirements.memoryRequirements.memoryTypeBits & (1 << i)))
-	    continue;
-	if (memoryProperties.memoryProperties.memoryTypes[i].propertyFlags &
-	    VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT) {
-	    memoryIndex = i;
-	    break;
-	}
-    }
-    assert(memoryIndex != UINT32_MAX);
-    
-    VkMemoryAllocateInfo allocateInfo = {
-	.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
-	.pNext = nullptr,
-	.allocationSize = memoryRequirements.memoryRequirements.size,
-	.memoryTypeIndex = memoryIndex
-    };
-    
-    result = vkAllocateMemory(device, &allocateInfo, nullptr, &colorImageMemory);
-    assert(result == VK_SUCCESS);
-
-    VkBindImageMemoryInfo bindImageMemoryInfo = {
-	.sType = VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_INFO,
-	.pNext = nullptr,
-	.image = colorImage,
-	.memory = colorImageMemory,
-	.memoryOffset = 0,
-    };
-    result = vkBindImageMemory2(device, 1, &bindImageMemoryInfo);
-    assert(result == VK_SUCCESS);
-    
-    imageViewInfo.image = colorImage;
-    result = vkCreateImageView(device, &imageViewInfo, nullptr, &colorImageView);
-    assert(result == VK_SUCCESS);
+    createColorResources(physicalDevice,
+			 device,
+			 imageExtent,
+			 surfaceFormat,
+			 msaaSamples,
+			 &colorImage,
+			 &colorImageView,
+			 &colorImageMemory);
 
     /* =================================================================================== */
 
@@ -810,7 +690,7 @@ int main(int argc, char **argv)
 	.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
 	.pNext = nullptr,
 	.flags = VK_FENCE_CREATE_SIGNALED_BIT
-     };
+    };
     
     VkFence fences[FRAMES_IN_FLIGHT];
     VkSemaphore presentSemaphores[FRAMES_IN_FLIGHT];
@@ -847,9 +727,6 @@ int main(int argc, char **argv)
 	
 	result = vkWaitForFences(device, 1, &fences[frameIndex], VK_TRUE, UINT64_MAX);
 	assert(result == VK_SUCCESS);
-
-	result = vkResetFences(device, 1, &fences[frameIndex]);
-	assert(result == VK_SUCCESS);
 	
 	/* =========================================== */
 
@@ -863,10 +740,33 @@ int main(int argc, char **argv)
 	    .deviceMask = 0b00000001
 	};
 	result = vkAcquireNextImage2KHR(device, &acquireImageInfo, &imageIndex);
-	assert(result == VK_SUCCESS);
+	
+	if (result == VK_ERROR_OUT_OF_DATE_KHR) {
+	    recreateSwapChain(physicalDevice,
+		       device,
+		       &surface,
+		       window,
+		       &swapChain,
+		       &imageExtent,
+		       &imageCount,
+		       &surfaceFormat,
+		       msaaSamples,
+		       &colorImage,
+		       &colorImageView,
+		       &colorImageMemory,
+		       &images,
+		       &imageViews);
+
+	    continue;
+	}
+	assert(result == VK_SUCCESS || result == VK_SUBOPTIMAL_KHR);
 	
 	/* =========================================== */
 	
+	result = vkResetFences(device, 1, &fences[frameIndex]);
+	assert(result == VK_SUCCESS);
+
+	/* =========================================== */
 	result = vkResetCommandBuffer(commandBuffers[frameIndex], VK_COMMAND_BUFFER_RESET_RELEASE_RESOURCES_BIT);
 	assert(result == VK_SUCCESS);
 
@@ -1095,6 +995,25 @@ int main(int argc, char **argv)
 	    .pResults = nullptr
 	};
 	result = vkQueuePresentKHR(graphicsQueue, &presentInfo);
+	
+	if (result == VK_SUBOPTIMAL_KHR || result == VK_ERROR_OUT_OF_DATE_KHR || context.framebufferResized) {
+	    recreateSwapChain(physicalDevice,
+		       device,
+		       &surface,
+		       window,
+		       &swapChain,
+		       &imageExtent,
+		       &imageCount,
+		       &surfaceFormat,
+		       msaaSamples,
+		       &colorImage,
+		       &colorImageView,
+		       &colorImageMemory,
+		       &images,
+		       &imageViews);
+	    context.framebufferResized = false;
+	    continue;
+	}
 	assert(result == VK_SUCCESS);
 	
 	/* =========================================== */
@@ -1136,6 +1055,7 @@ int main(int argc, char **argv)
 	vkDestroyImageView(device, imageViews[i], nullptr);
     }
     free(imageViews);
+    
     free(images);
     vkDestroySwapchainKHR(device, swapChain, nullptr);
     
@@ -1145,6 +1065,126 @@ int main(int argc, char **argv)
     glfwDestroyWindow(window);
     glfwTerminate();
     return 0;
+}
+
+void createSwapChain(VkPhysicalDevice physicalDevice,
+		     VkDevice device,
+		     VkSurfaceKHR *surface,
+		     GLFWwindow *window,
+		     VkSwapchainKHR *swapChain,
+		     VkExtent2D *imageExtent,
+		     uint32_t *imageCount,
+		     VkSurfaceFormatKHR *surfaceFormat,
+		     VkImage **images,
+		     VkImageView **imageViews)
+{
+    VkResult result;
+
+    VkSurfaceCapabilitiesKHR surfaceCapabilities;
+    result = vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, *surface, &surfaceCapabilities);
+    assert(result == VK_SUCCESS);
+    if (*imageCount < surfaceCapabilities.minImageCount)
+	*imageCount = surfaceCapabilities.minImageCount;
+    if (*imageCount > surfaceCapabilities.maxImageCount && surfaceCapabilities.maxImageCount > 0) 
+	*imageCount = surfaceCapabilities.maxImageCount;
+
+
+    if (surfaceCapabilities.currentExtent.width != UINT32_MAX) {
+	*imageExtent = surfaceCapabilities.currentExtent;
+    } else {
+	int width, height;
+	glfwGetFramebufferSize(window, &width, &height);
+	imageExtent->width = (uint32_t)width;
+	imageExtent->height = (uint32_t)height;
+	if (imageExtent->width > surfaceCapabilities.maxImageExtent.width)
+	    imageExtent->width = surfaceCapabilities.maxImageExtent.width;
+	if (imageExtent->width < surfaceCapabilities.minImageExtent.width)
+	    imageExtent->width = surfaceCapabilities.minImageExtent.width;
+	if (imageExtent->height > surfaceCapabilities.maxImageExtent.height)
+	    imageExtent->height = surfaceCapabilities.maxImageExtent.height;
+	if (imageExtent->height < surfaceCapabilities.minImageExtent.height)
+	    imageExtent->height = surfaceCapabilities.minImageExtent.height;
+    }
+    
+    uint32_t surfaceFormatCount;
+    result = vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, *surface, &surfaceFormatCount, nullptr);
+    assert(result == VK_SUCCESS);
+    
+    VkSurfaceFormatKHR *surfaceFormats = malloc(sizeof(*surfaceFormats) * surfaceFormatCount);
+    assert(surfaceFormats);
+    
+    result = vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, *surface, &surfaceFormatCount, surfaceFormats);
+    assert(result == VK_SUCCESS);
+    
+    *surfaceFormat = *surfaceFormats;
+    for (uint32_t i = 0; i < surfaceFormatCount; ++i) {
+	if (surfaceFormats[i].format == VK_FORMAT_B8G8R8A8_SRGB &&
+	    surfaceFormats[i].colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
+	    *surfaceFormat = surfaceFormats[i];
+	    break;
+	}
+    }
+    free(surfaceFormats);
+    
+    VkSwapchainCreateInfoKHR swapChainInfo = {
+	.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
+	.pNext = nullptr,
+	.flags = 0,
+	.surface = *surface,
+	.minImageCount = *imageCount,
+	.imageFormat = surfaceFormat->format,
+	.imageColorSpace = surfaceFormat->colorSpace,
+	.imageExtent = *imageExtent,
+	.imageArrayLayers = 1,
+	.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
+	.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE,
+	.queueFamilyIndexCount = 0,
+	.pQueueFamilyIndices = nullptr,
+	.preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR,
+	.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
+	.presentMode = VK_PRESENT_MODE_FIFO_KHR,
+	.clipped = VK_TRUE,
+	.oldSwapchain = VK_NULL_HANDLE
+    };
+    
+    result = vkCreateSwapchainKHR(device, &swapChainInfo, nullptr, swapChain);
+    assert(result == VK_SUCCESS);
+    
+    *images = malloc(sizeof(**images) * *imageCount);
+    assert(*images);
+
+    result = vkGetSwapchainImagesKHR(device, *swapChain, imageCount, *images);
+    assert(result == VK_SUCCESS);
+    
+    VkImageViewCreateInfo imageViewInfo = {
+	.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+        .image = VK_NULL_HANDLE,
+	.viewType = VK_IMAGE_VIEW_TYPE_2D,
+	.format = surfaceFormat->format,
+	.components = {
+	    .r = VK_COMPONENT_SWIZZLE_R,
+	    .g = VK_COMPONENT_SWIZZLE_G,
+	    .b = VK_COMPONENT_SWIZZLE_B,
+	    .a = VK_COMPONENT_SWIZZLE_A
+	},
+	.subresourceRange = {
+	    .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+	    .baseMipLevel = 0,
+	    .levelCount = 1,
+	    .baseArrayLayer = 0,
+	    .layerCount = 1
+	}
+    };
+    
+    *imageViews = malloc(sizeof(**imageViews) * *imageCount);
+    assert(*imageViews);
+    for (uint32_t i = 0; i < *imageCount; ++i) {
+	imageViewInfo.image = (*images)[i];
+	result = vkCreateImageView(device, &imageViewInfo, nullptr, &(*imageViews)[i]);
+	assert(result == VK_SUCCESS);
+    }
 }
 
 void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
@@ -1227,4 +1267,183 @@ void createBuffer(VkDevice device,
     };
     result = vkBindBufferMemory2(device, 1, &bindBufferMemoryInfo);
     assert(result == VK_SUCCESS);
+}
+
+void recreateSwapChain(VkPhysicalDevice physicalDevice,
+		       VkDevice device,
+		       VkSurfaceKHR *surface,
+		       GLFWwindow *window,
+		       VkSwapchainKHR *swapChain,
+		       VkExtent2D *imageExtent,
+		       uint32_t *imageCount,
+		       VkSurfaceFormatKHR *surfaceFormat,
+		       VkSampleCountFlags msaaSamples,
+		       VkImage *colorImage,
+		       VkImageView *colorImageView,
+		       VkDeviceMemory *colorImageMemory,
+		       VkImage **images,
+		       VkImageView **imageViews)
+{
+    VkResult result;
+    result = vkDeviceWaitIdle(device);
+    assert(result == VK_SUCCESS);
+
+    vkDestroyImageView(device, *colorImageView, nullptr);
+    vkDestroyImage(device, *colorImage, nullptr);
+    vkFreeMemory(device, *colorImageMemory, nullptr);
+
+    for (uint32_t i = 0; i < *imageCount; ++i) {
+	vkDestroyImageView(device, (*imageViews)[i], nullptr);
+    }
+    free(*imageViews);
+    *imageViews = nullptr;
+	
+    free(*images);
+    *images = nullptr;
+	
+    vkDestroySwapchainKHR(device, *swapChain, nullptr);
+    *swapChain = VK_NULL_HANDLE;
+
+    createSwapChain(physicalDevice,
+		    device,
+		    surface,
+		    window,
+		    swapChain,
+		    imageExtent,
+		    imageCount,
+		    surfaceFormat,
+		    images,
+		    imageViews);
+    
+    createColorResources(physicalDevice,
+			 device,
+			 *imageExtent,
+			 *surfaceFormat,
+			 msaaSamples,
+			 colorImage,
+			 colorImageView,
+			 colorImageMemory);
+}
+
+void createColorResources(VkPhysicalDevice physicalDevice,
+			  VkDevice device,
+			  VkExtent2D imageExtent,
+			  VkSurfaceFormatKHR surfaceFormat,
+			  VkSampleCountFlags msaaSamples,
+			  VkImage *colorImage,
+			  VkImageView *colorImageView,
+			  VkDeviceMemory *colorImageMemory)
+{
+    VkResult result;
+    VkMemoryRequirements2 memoryRequirements = {
+	.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2,
+	.pNext = nullptr,
+	.memoryRequirements = {}
+    };
+        
+    VkPhysicalDeviceMemoryProperties2 memoryProperties = {
+	.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2,
+	.pNext = nullptr,
+	.memoryProperties = {}
+    };
+
+    VkImageCreateInfo colorImageInfo = {
+	.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+	.imageType = VK_IMAGE_TYPE_2D,
+	.format = surfaceFormat.format,
+	.extent = {
+	    .width = imageExtent.width,
+	    .height = imageExtent.height,
+	    .depth = 1
+	},
+	.mipLevels = 1,
+	.arrayLayers = 1,
+	.samples = msaaSamples,
+	.tiling = VK_IMAGE_TILING_OPTIMAL,
+	.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT,
+	.sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+	.queueFamilyIndexCount = 0,
+	.pQueueFamilyIndices = nullptr,
+	.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED
+    };
+    
+    result = vkCreateImage(device, &colorImageInfo, nullptr, colorImage);
+    assert(result == VK_SUCCESS);
+
+    VkImageMemoryRequirementsInfo2 imageRequirementsInfo = {
+	.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_REQUIREMENTS_INFO_2,
+	.pNext = nullptr,
+	.image = *colorImage
+    };
+
+    vkGetImageMemoryRequirements2(device, &imageRequirementsInfo, &memoryRequirements);
+    
+    vkGetPhysicalDeviceMemoryProperties2(physicalDevice, &memoryProperties);
+
+    uint32_t memoryIndex = UINT32_MAX;
+    for (uint32_t i = 0; i < memoryProperties.memoryProperties.memoryTypeCount; ++i) {
+	if (!(memoryRequirements.memoryRequirements.memoryTypeBits & (1 << i)))
+	    continue;
+	if (memoryProperties.memoryProperties.memoryTypes[i].propertyFlags &
+	    VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT) {
+	    memoryIndex = i;
+	    break;
+	}
+    }
+    assert(memoryIndex != UINT32_MAX);
+    
+    VkMemoryAllocateInfo allocateInfo = {
+	.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
+	.pNext = nullptr,
+	.allocationSize = memoryRequirements.memoryRequirements.size,
+	.memoryTypeIndex = memoryIndex
+    };
+    
+    result = vkAllocateMemory(device, &allocateInfo, nullptr, colorImageMemory);
+    assert(result == VK_SUCCESS);
+
+    VkBindImageMemoryInfo bindImageMemoryInfo = {
+	.sType = VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_INFO,
+	.pNext = nullptr,
+	.image = *colorImage,
+	.memory = *colorImageMemory,
+	.memoryOffset = 0,
+    };
+    result = vkBindImageMemory2(device, 1, &bindImageMemoryInfo);
+    assert(result == VK_SUCCESS);
+
+    VkImageViewCreateInfo imageViewInfo = {
+	.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
+	.pNext = nullptr,
+	.flags = 0,
+        .image = VK_NULL_HANDLE,
+	.viewType = VK_IMAGE_VIEW_TYPE_2D,
+	.format = surfaceFormat.format,
+	.components = {
+	    .r = VK_COMPONENT_SWIZZLE_R,
+	    .g = VK_COMPONENT_SWIZZLE_G,
+	    .b = VK_COMPONENT_SWIZZLE_B,
+	    .a = VK_COMPONENT_SWIZZLE_A
+	},
+	.subresourceRange = {
+	    .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+	    .baseMipLevel = 0,
+	    .levelCount = 1,
+	    .baseArrayLayer = 0,
+	    .layerCount = 1
+	}
+    };
+    
+    imageViewInfo.image = *colorImage;
+    result = vkCreateImageView(device, &imageViewInfo, nullptr, colorImageView);
+    assert(result == VK_SUCCESS);
+}
+
+void framebufferSizeCallback(GLFWwindow* window, int width, int height)
+{
+    printf("Framebuffer resized: %d x %d\n", width, height);
+    Context *context = glfwGetWindowUserPointer(window);
+    context->framebufferResized = true;
 }
