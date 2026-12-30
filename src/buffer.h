@@ -19,7 +19,8 @@
 	
 	VkBuffer stagingBuffer = VK_NULL_HANDLE;
 	VkDeviceMemory stagingBufferMemory = VK_NULL_HANDLE;
-	VkCommandBuffer commandCopyBuffer = VK_NULL_HANDLE; 
+        VkCommandBuffer commandCopyBuffer = VK_NULL_HANDLE;
+        
 	
 	Vertex vertices[] = {
 	    { .position = { -0.5f, -0.5f }, .color = { 1.0f, 0.0f, 0.0f} },

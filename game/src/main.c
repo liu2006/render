@@ -35,8 +35,8 @@ int main(int argc, char **argv)
     (void)argv;
 
     /* if (argc != 2) { */
-    /* 	fprintf(stderr, "Usage: %s <shader-file>\n", argv[0]); */
-    /* 	return 1; */
+    /*  fprintf(stderr, "Usage: %s <shader-file>\n", argv[0]); */
+    /*  return 1; */
     /* } */
 
     /* =================================================================================== */
@@ -71,8 +71,8 @@ int main(int argc, char **argv)
     /* =================================================================================== */
 
     while (!glfwWindowShouldClose(vulkan.window)) {
-	glfwPollEvents();
-	draw(&vulkan, &context);
+        glfwPollEvents();
+        draw(&vulkan, &context);
     }
 
     /* =================================================================================== */
