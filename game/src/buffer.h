@@ -30,7 +30,7 @@ void createBuffer(Vulkan *vulkan, BufferProperties *bufferProperties);
 	typeof(bufferProperties->usage) usage = bufferProperties->usage;
 	
 	/* =================================================================================== */
-	
+
 	VkBufferCreateInfo bufferInfo = {
 	    .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
 	    .pNext = nullptr,
@@ -66,10 +66,13 @@ void createBuffer(Vulkan *vulkan, BufferProperties *bufferProperties);
 	vkGetPhysicalDeviceMemoryProperties2(physicalDevice, &memoryProperties);
 
 	uint32_t memoryIndex = UINT32_MAX;
+
 	for (uint32_t i = 0; i < memoryProperties.memoryProperties.memoryTypeCount; ++i) {
-	    if (!(memoryRequirements.memoryRequirements.memoryTypeBits & (1u << i)))
+	    uint32_t memoryTypeBits = memoryRequirements.memoryRequirements.memoryTypeBits;
+	    if (!( memoryTypeBits & (1u << i)))
 		continue;
-	    if ((memoryProperties.memoryProperties.memoryTypes[i].propertyFlags & (properties)) != properties)
+	    VkMemoryPropertyFlags flags = memoryProperties.memoryProperties.memoryTypes[i].propertyFlags;
+	    if ((flags & (properties)) != properties)
 		continue;
 	    memoryIndex = i;
 	    break;
@@ -96,6 +99,5 @@ void createBuffer(Vulkan *vulkan, BufferProperties *bufferProperties);
 	result = vkBindBufferMemory2(device, 1, &bindBufferMemoryInfo);
 	assert(result == VK_SUCCESS);
     }
-
 #endif
 #endif

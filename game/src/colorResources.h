@@ -106,7 +106,7 @@ void createColorResources(Vulkan *vulkan);
 	    .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
 	    .pNext = nullptr,
 	    .flags = 0,
-            .image = VK_NULL_HANDLE,
+	    .image = VK_NULL_HANDLE,
 	    .viewType = VK_IMAGE_VIEW_TYPE_2D,
 	    .format = surfaceFormat.format,
 	    .components = {
@@ -127,6 +127,5 @@ void createColorResources(Vulkan *vulkan);
 	result = vkCreateImageView(device, &imageViewInfo, nullptr, colorImageView);
 	assert(result == VK_SUCCESS);
     }
-
 #endif
 #endif

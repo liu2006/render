@@ -16,7 +16,7 @@ void pickPhysicalDevice(Vulkan *vulkan);
 	typeof(vulkan->msaaSamples) *msaaSamples = &vulkan->msaaSamples;
 	typeof(vulkan->graphicsQueueIndex) *graphicsQueueIndex = &vulkan->graphicsQueueIndex;
 	
-    	/* =================================================================================== */
+	/* =================================================================================== */
 	
 	uint32_t physicalDeviceCount;
 	result = vkEnumeratePhysicalDevices(instance, &physicalDeviceCount, nullptr);
@@ -39,7 +39,7 @@ void pickPhysicalDevice(Vulkan *vulkan);
 	    vkGetPhysicalDeviceProperties2(physicalDevices[i], &physicalDeviceProperties); 
 	    if (physicalDeviceProperties.properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) {
 		*physicalDevice = physicalDevices[i];
-		printf("- Selected physical device: %s\n", physicalDeviceProperties.properties.deviceName);
+		printf("- Selected physical device: [%s]\n", physicalDeviceProperties.properties.deviceName);
 		break;
 	    }
 	}
@@ -93,6 +93,5 @@ void pickPhysicalDevice(Vulkan *vulkan);
 	assert(*graphicsQueueIndex != UINT32_MAX);
 	free(queueFamilyProperties);
     }
-
 #endif
 #endif

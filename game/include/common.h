@@ -3,24 +3,23 @@
 
 #define _POSIX_C_SOURCE 200809L
 
-
-#define API_VERSION(v)\
-do {\
-    uint32_t major = VK_API_VERSION_MAJOR(v);\
-    uint32_t minor = VK_API_VERSION_MINOR(v);\
-    uint32_t patch = VK_API_VERSION_PATCH(v);\
-    printf("- Vulkan api version: %d.%d.%d\n", major, minor, patch);\
-} while (0)
+#define API_VERSION(v)							\
+    do {								\
+	uint32_t major = VK_API_VERSION_MAJOR(v);			\
+	uint32_t minor = VK_API_VERSION_MINOR(v);			\
+	uint32_t patch = VK_API_VERSION_PATCH(v);			\
+	printf("- Vulkan api version: %d.%d.%d\n", major, minor, patch); \
+    } while (0)
 
 #define ARRAY_SIZE(a) (sizeof(a) / sizeof(*a))
 
-#define DEVICE_EXTENSIONS {\
-    "VK_KHR_swapchain"\
-}
+#define DEVICE_EXTENSIONS {			\
+	"VK_KHR_swapchain"			\
+    }
 
-#define LAYERS {\
-    "VK_LAYER_KHRONOS_validation"\
-}
+#define LAYERS {				\
+	"VK_LAYER_KHRONOS_validation"		\
+    }
 
 #include <unistd.h>
 #include <vulkan/vulkan.h>
@@ -71,22 +70,5 @@ constexpr int WIDTH = 1920;
 constexpr int HEIGHT = 1080;
 constexpr uint32_t FRAMES_IN_FLIGHT = 2;
 constexpr uint32_t IMAGE_COUNT = 2;
-
-/* void initWindow(Vulkan *vulkan, Context *context); */
-/* void createInstance(Vulkan *vulkan); */
-/* void pickPhysicalDevice(Vulkan *vulkan); */
-/* void createDevice(Vulkan *vulkan); */
-/* void createPipeline(Vulkan *vulkan); */
-/* void createCommandPool(Vulkan *vulkan); */
-/* void createBuffer(Vulkan *vulkan, BufferProperties *bufferProperties); */
-/* void createSemaphores(Vulkan *vulkan); */
-/* void createColorResources(Vulkan *vulkan); */
-/* void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods); */
-/* void framebufferSizeCallback(GLFWwindow* window, int width, int height); */
-/* void createSwapChain(Vulkan *vulkan); */
-/* void recreateSwapChain(Vulkan *vulkan); */
-/* void createVertexBuffer(Vulkan *vulkan); */
-/* void dard(Vulkan *vulkan, Context *context); */
-/* void cleanup(Vulkan *vulkan); */
 
 #endif

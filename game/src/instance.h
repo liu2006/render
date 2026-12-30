@@ -55,6 +55,5 @@ void createInstance(Vulkan *vulkan);
 	result = glfwCreateWindowSurface(*instance, window, nullptr, surface);
 	assert(result == VK_SUCCESS);
     }
-
 #endif
 #endif

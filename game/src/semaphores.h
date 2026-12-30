@@ -46,6 +46,5 @@ void createSemaphores(Vulkan *vulkan);
 	    assert(result == VK_SUCCESS);
 	}
     }
-
 #endif
 #endif

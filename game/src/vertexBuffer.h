@@ -70,7 +70,7 @@ void createVertexBuffer(Vulkan *vulkan);
 	createBuffer(vulkan, &bufferProperties);
 
 	VkCommandBufferAllocateInfo commandCopyBufferInfo = {
-            .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
+	    .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
 	    .pNext = nullptr,
 	    .commandPool = commandPool,
 	    .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
@@ -147,6 +147,5 @@ void createVertexBuffer(Vulkan *vulkan);
 	vkDestroyBuffer(device, stagingBuffer, nullptr);
 	vkFreeMemory(device, stagingBufferMemory, nullptr);
     }
-
 #endif
 #endif

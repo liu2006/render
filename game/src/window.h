@@ -22,19 +22,26 @@ void framebufferSizeCallback(GLFWwindow *window, int width, int height);
 	glfwSetWindowUserPointer(*window, context);
 	glfwSetFramebufferSizeCallback(*window, framebufferSizeCallback);
     }
+
     void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods)
     {
 	(void)scancode;
 	if (((key == GLFW_KEY_C && (mods == GLFW_MOD_CONTROL)) || key == GLFW_KEY_ESCAPE) && action == GLFW_PRESS) {
 	    glfwSetWindowShouldClose(window, GLFW_TRUE);
 	}
+	if (action == GLFW_PRESS) {
+	    const char* keyName = glfwGetKeyName(key, scancode);
+	    if (keyName) printf("%s\n", keyName);
+	    fflush(stdout);
+	}
     }
+
     void framebufferSizeCallback(GLFWwindow *window, int width, int height)
     {
-	printf("Framebuffer resized: %d x %d\n", width, height);
+	printf("# Framebuffer resized: [%d x %d]\n", width, height);
+	fflush(stdout);
 	Context *context = glfwGetWindowUserPointer(window);
 	context->framebufferResized = true;
     }
-
 #endif
 #endif

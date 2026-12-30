@@ -75,6 +75,5 @@ void cleanup(Vulkan *vulkan);
 	glfwDestroyWindow(*window);
 	glfwTerminate();
     }
-
 #endif
 #endif

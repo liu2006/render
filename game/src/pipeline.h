@@ -23,7 +23,6 @@ void createPipeline(Vulkan *vulkan);
 	char shaderPath[256];
 	const char *home = getenv("HOME"); 
 	snprintf(shaderPath, sizeof(shaderPath), "%s/Programming/projects/render/demo/shaders/slang.spv", home);
-	printf("- Shader path: %s\n", shaderPath);
     
 	FILE *shaderFile = fopen(shaderPath, "rb");
 	assert(shaderFile);
@@ -163,7 +162,7 @@ void createPipeline(Vulkan *vulkan);
 	    .blendConstants = { 0.5f, 0.5f, 0.5f, 1.0f }
 	};
 	VkDynamicState dynamicStates[] = {
-    	    VK_DYNAMIC_STATE_VIEWPORT,
+	    VK_DYNAMIC_STATE_VIEWPORT,
 	    VK_DYNAMIC_STATE_SCISSOR,
 	    VK_DYNAMIC_STATE_VERTEX_INPUT_BINDING_STRIDE
 	};
@@ -218,6 +217,5 @@ void createPipeline(Vulkan *vulkan);
 	result = vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &graphicsPipelineInfo, nullptr, graphicsPipeline);
 	assert(result == VK_SUCCESS);
     }
-
 #endif
 #endif

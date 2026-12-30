@@ -30,6 +30,9 @@ void createDevice(Vulkan *vulkan);
 	};
     
 	const char *deviceExtensions[] = DEVICE_EXTENSIONS;
+	for (size_t i = 0, n = ARRAY_SIZE(deviceExtensions); i < n; ++i) {
+	    printf("- Required vulkan device extension: [%s]\n", deviceExtensions[i]);
+	}
 
 	VkPhysicalDeviceVulkan13Features vulkan13Features = {
 	    .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
@@ -61,6 +64,5 @@ void createDevice(Vulkan *vulkan);
 	assert(result == VK_SUCCESS);
 	vkGetDeviceQueue(*device, graphicsQueueIndex, 0, graphicsQueue);
     }
-
 #endif
 #endif

@@ -61,7 +61,7 @@ int main(int argc, char **argv)
     createVertexBuffer(&vulkan);
     createPipeline(&vulkan);
     createSemaphores(&vulkan);
-    
+     
     /* =================================================================================== */
 
     clock_gettime(CLOCK_MONOTONIC, &currentTime);
@@ -77,6 +77,5 @@ int main(int argc, char **argv)
 
     /* =================================================================================== */
     cleanup(&vulkan);
-
     return 0;
 }
