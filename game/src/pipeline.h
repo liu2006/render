@@ -7,6 +7,8 @@ void createPipeline(Vulkan *vulkan);
 #if defined(PIPELINE_IMPLEMENTATION)
     void createPipeline(Vulkan *vulkan)
     {
+        /* =================================================================================== */
+        
         VkResult result = VK_SUCCESS;
         typeof(vulkan->msaaSamples) msaaSamples = vulkan->msaaSamples;
         typeof(vulkan->device) device = vulkan->device;

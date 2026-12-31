@@ -16,6 +16,8 @@ void createBuffer(Vulkan *vulkan, BufferProperties *bufferProperties);
 #if defined(BUFFER_IMPLEMENTATION)
     void createBuffer(Vulkan *vulkan, BufferProperties *bufferProperties)
     {
+        /* =================================================================================== */
+        
         VkResult result = VK_SUCCESS;
         typeof(vulkan->device) device = vulkan->device;
         typeof(vulkan->physicalDevice) physicalDevice = vulkan->physicalDevice;

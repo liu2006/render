@@ -8,6 +8,8 @@ void createDevice(Vulkan *vulkan);
 #if defined(DEVICE_IMPLEMENTATION)
     void createDevice(Vulkan *vulkan)
     {
+        /* =================================================================================== */
+        
         VkResult result = VK_SUCCESS; 
         typeof(vulkan->physicalDevice) physicalDevice = vulkan->physicalDevice;
         

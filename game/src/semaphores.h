@@ -7,6 +7,8 @@ void createSemaphores(Vulkan *vulkan);
 #if defined(SEMAPHORES_IMPLEMENTATION)
     void createSemaphores(Vulkan *vulkan)
     {
+        /* =================================================================================== */
+        
         VkResult result = VK_SUCCESS;
         typeof(vulkan->device) device = vulkan->device;
         typeof(vulkan->imageCount) imageCount = vulkan->imageCount;

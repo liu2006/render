@@ -10,6 +10,8 @@ void recreateSwapChain(Vulkan *vulkan);
 #if defined(SWAPCHAIN_IMPLEMENTATION)
     void createSwapChain(Vulkan *vulkan)
     {
+        /* =================================================================================== */
+        
         VkResult result = VK_SUCCESS;
         typeof(vulkan->physicalDevice) physicalDevice = vulkan->physicalDevice;
         typeof(vulkan->device) device = vulkan->device;

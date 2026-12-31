@@ -8,6 +8,8 @@ void createCommandPool(Vulkan *vulkan);
 #if defined(COMMAND_POOL_IMPLEMENTATION)
     void createCommandPool(Vulkan *vulkan)
     {
+        /* =================================================================================== */
+        
         VkResult result = VK_SUCCESS;
         typeof(vulkan->device) device = vulkan->device;
         typeof(vulkan->graphicsQueueIndex) graphicsQueueIndex = vulkan->graphicsQueueIndex;

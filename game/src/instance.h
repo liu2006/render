@@ -7,6 +7,8 @@ void createInstance(Vulkan *vulkan);
 #if defined(INSTANCE_IMPLEMENTATION)
     void createInstance(Vulkan *vulkan)
     {
+        /* =================================================================================== */
+        
         VkResult result = VK_SUCCESS;
         typeof(vulkan->instance) *instance = &vulkan->instance;
         typeof(vulkan->surface) *surface = &vulkan->surface;

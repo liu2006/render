@@ -7,6 +7,8 @@ void createVertexBuffer(Vulkan *vulkan);
 #if defined(VERTEX_BUFFER_IMPLEMENTATION)
     void createVertexBuffer(Vulkan *vulkan)
     {
+        /* =================================================================================== */
+        
         VkResult result = VK_SUCCESS;
         typeof(vulkan->device) device = vulkan->device;
         typeof(vulkan->commandPool) commandPool = vulkan->commandPool;

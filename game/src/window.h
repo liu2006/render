@@ -10,6 +10,8 @@ void framebufferSizeCallback(GLFWwindow *window, int width, int height);
 #if defined(WINDOW_IMPLEMENTATION)
     void initWindow(Vulkan *vulkan, Context *context)
     {
+        /* =================================================================================== */
+        
         typeof(vulkan->window) *window = &vulkan->window;
         
         /* =================================================================================== */

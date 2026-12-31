@@ -8,6 +8,8 @@ void cleanup(Vulkan *vulkan);
 #if defined(CLEANUP_IMPLEMENTATION)
     void cleanup(Vulkan *vulkan)
     {
+        /* =================================================================================== */
+        
         VkResult result = VK_SUCCESS; 
         typeof(vulkan->window) *window = &vulkan->window;
         typeof(vulkan->instance) *instance = &vulkan->instance;

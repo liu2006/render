@@ -8,6 +8,8 @@ void createColorResources(Vulkan *vulkan);
 #if defined(COLOR_RESOUCES_IMPLEMENTATION)
     void createColorResources(Vulkan *vulkan)
     {
+        /* =================================================================================== */
+        
         VkResult result = VK_SUCCESS;
         typeof(vulkan->physicalDevice) physicalDevice = vulkan->physicalDevice;
         typeof(vulkan->device) device = vulkan->device;

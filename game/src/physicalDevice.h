@@ -7,6 +7,8 @@ void pickPhysicalDevice(Vulkan *vulkan);
 #if defined(PHYSICAL_DEVICE_IMPLEMENTATION)
     void pickPhysicalDevice(Vulkan *vulkan)
     {
+        /* =================================================================================== */
+        
         VkResult result = VK_SUCCESS;
         typeof(vulkan->instance) instance = vulkan->instance;
         
