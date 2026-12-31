@@ -1,6 +1,11 @@
 #ifndef L_LOG_MESSAGE_H_
 #define L_LOG_MESSAGE_H_
 
+#define logMessage(level, ...)\
+logMessageImpl(level, __FILE__, __LINE__, __VA_ARGS__)
+
+void logMessageImpl(LogLevel level, const char *file, int line, const char *format, ...);
+
 #if defined(LOG_MESSAGE_IMPLEMENTATION)
     void logMessageImpl(LogLevel level, const char *file, int line, const char *format, ...)
      {
